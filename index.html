@@ -12,16 +12,23 @@
 .top b{font-family:Cinzel,serif;color:#f1d3dc;letter-spacing:2px;font-size:14px}
 .top button{background:var(--card);color:var(--txt);border:1px solid #6b2a3e;border-radius:8px;padding:5px 10px;cursor:pointer}
 .wrap{overflow-x:auto}
-.room{position:relative;width:100%;max-width:1672px;min-width:960px;margin:0 auto;aspect-ratio:1672/941;background:url(office.jpg) center/100% 100% no-repeat,url("Dasbor%20Kantor%20Futuristik%20ORNA%20Store.png") center/100% 100% no-repeat;container-type:inline-size}
+.room{position:relative;width:100%;max-width:1672px;min-width:960px;margin:0 auto;aspect-ratio:1670/941;background:url(office2.jpg) center/100% 100% no-repeat,url("Pusat%20Komando%20Mewah%20ORNA%20STORE.png") center/100% 100% no-repeat,url("Pusat_Komando_Mewah_ORNA_STORE.png") center/100% 100% no-repeat;container-type:inline-size}
 .o{position:absolute}
-.chip{display:flex;align-items:center;justify-content:center;gap:.25cqw;border-radius:2cqw;font-size:.62cqw;font-weight:700;text-decoration:none;white-space:nowrap;color:#d9f7e4;background:linear-gradient(#1f3b2a,#132619);border:1px solid #3ddc84aa;box-shadow:0 0 .6cqw #3ddc8444}
+.card{z-index:2;display:flex;align-items:center;gap:.8cqw;padding:.6cqw 1cqw .6cqw 1.1cqw;text-decoration:none;color:var(--txt);
+ background:linear-gradient(135deg,#3a1522f2,#1a0a10f5);border:1px solid #d27a96;box-shadow:0 0 1.2cqw #c75c7d66,inset 0 0 1cqw #0006;
+ clip-path:polygon(0 18%,4% 0,92% 0,100% 30%,100% 82%,96% 100%,6% 100%,0 80%);transition:box-shadow .2s}
+.card:hover{box-shadow:0 0 2cqw #ff8fb0aa,inset 0 0 1cqw #0006}
+.card svg{width:2.4cqw;height:2.4cqw;flex:none;fill:none;stroke:#f3dbe3;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+.card .ct{display:flex;flex-direction:column;min-width:0;align-self:flex-start;margin-top:.2cqw}
+.card b{font-size:1.05cqw;font-weight:600;white-space:nowrap}.card small{font-size:.68cqw;color:#d8bcc6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip{position:absolute;right:1.4cqw;bottom:.55cqw;display:flex;align-items:center;gap:.3cqw;padding:.15cqw .7cqw;border-radius:2cqw;font-size:.66cqw;font-weight:700;white-space:nowrap;color:#9ff0c0;background:linear-gradient(#1f3b2a,#132619);border:1px solid #3ddc84aa;box-shadow:0 0 .6cqw #3ddc8444}
 .chip:before{content:"";width:.45cqw;height:.45cqw;border-radius:50%;background:currentColor;box-shadow:0 0 .4cqw currentColor}
-.idle .chip{color:#9ff0c0}
 .working .chip{color:#ffe08a;background:linear-gradient(#4a3a12,#2b2109);border-color:#ffc93ccc;box-shadow:0 0 .8cqw #ffc93c88;animation:pulse 1.3s infinite}
 .done .chip{color:#8ff5b8;border-color:#3ddc84;box-shadow:0 0 .9cqw #3ddc8499}
 .error .chip{color:#ffb3c0;background:linear-gradient(#4a1420,#2a0a12);border-color:#ff4d6a;box-shadow:0 0 .9cqw #ff4d6a99;animation:pulse .6s infinite}
+.working .card{border-color:#ffc93caa}.error .card{border-color:#ff4d6a}
 @keyframes pulse{50%{opacity:.55}}
-.pill{transform:translate(-50%,-50%);width:14cqw;background:linear-gradient(#2a1119ee,#160910ee);border:1px solid #8c3a55;border-radius:.7cqw;padding:.4cqw .6cqw;font-size:.7cqw;line-height:1.35;box-shadow:0 .3cqw 1.2cqw #000b,0 0 .8cqw #c75c7d33;text-align:center;pointer-events:none}
+.pill{transform:translate(-50%,-50%);width:12.5cqw;z-index:1;background:linear-gradient(#2a1119ee,#160910ee);border:1px solid #8c3a55;border-radius:.7cqw;padding:.4cqw .6cqw;font-size:.7cqw;line-height:1.35;box-shadow:0 .3cqw 1.2cqw #000b,0 0 .8cqw #c75c7d33;text-align:center;pointer-events:none}
 .pill .t{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .pill small{display:block;color:var(--mut);font-size:.6cqw;margin-top:.1cqw}
 .working .pill{border-color:#ffc93c99}.error .pill{border-color:#ff4d6acc}.done .pill{border-color:#3ddc8499}
@@ -57,12 +64,12 @@
    pos: koordinat di gambar room.jpg (1448x1086) → dot = titik status kartu, scr = layar monitor, pill = balon tugas */
 const OWNER = 'afriyoe';
 const AGENTS = [
- {id:'robux', name:'Kurir Robux', ic:'📦', repo:'ornakuy-sales-robux', workflows:['robux-send.yml','robux-worker.yml'], pos:{chip:[500,148,580,167],pill:[500,300]}},
- {id:'price', name:'Pengatur Harga', ic:'🏷️', repo:'ornakuy-sales-robux', path:'tools/vcgamers-pesanan.user.js', workflows:[], gistKey:'vcgamers', staleMin:15, pos:{chip:[1201,148,1281,167],pill:[1160,300]}},
- {id:'poster', name:'Tukang Poster', ic:'🖼️', repo:'ornakuy-poster-bot', workflows:['poster.yml','vsphone-post.yml','vsphone-scheduler.yml','vsphone-dryrun.yml','vsphone-test.yml','build-sharehelper.yml'], pos:{chip:[368,378,448,397],pill:[330,560]}},
- {id:'outfit', name:'Stylist', ic:'👗', repo:'orna-outfit-lab', workflows:['daily.yml'], pos:{chip:[1277,372,1358,390],pill:[1250,545]}},
- {id:'sheets', name:'Admin Sheets', ic:'📊', repo:'ornakuy-sales-robux', path:'apps-script', workflows:[], gistKey:'sheets', staleMin:30, pos:{chip:[587,627,668,646],pill:[470,800]}},
- {id:'ugc', name:'Penjaga Toko', ic:'🛒', repo:'ornakuy.ugc', workflows:[], pos:{chip:[1151,626,1232,645],pill:[1110,800]}},
+ {id:'robux', name:'Kurir Robux', role:'Kirim Robux ke pembeli', svg:'box', repo:'ornakuy-sales-robux', workflows:['robux-send.yml','robux-worker.yml'], pos:{card:[382,100,610,178],pill:[445,302]}},
+ {id:'price', name:'Pengatur Harga', role:'Harga & stok VCGamers (Mac)', svg:'tag', repo:'ornakuy-sales-robux', path:'tools/vcgamers-pesanan.user.js', workflows:[], gistKey:'vcgamers', staleMin:15, pos:{card:[1083,100,1311,178],pill:[1150,302]}},
+ {id:'poster', name:'Tukang Poster', role:'Auto-post VSPhone & Discord', svg:'img', repo:'ornakuy-poster-bot', workflows:['poster.yml','vsphone-post.yml','vsphone-scheduler.yml','vsphone-dryrun.yml','vsphone-test.yml','build-sharehelper.yml'], pos:{card:[230,326,478,406],pill:[385,538]}},
+ {id:'outfit', name:'Stylist', role:'Racik outfit UGC harian', svg:'hanger', repo:'orna-outfit-lab', workflows:['daily.yml'], pos:{card:[1147,326,1389,402],pill:[1215,535]}},
+ {id:'sheets', name:'Admin Sheets', role:'Catat penjualan di Google Sheets', svg:'table', repo:'ornakuy-sales-robux', path:'apps-script', workflows:[], gistKey:'sheets', staleMin:30, pos:{card:[436,573,700,656],pill:[470,768]}},
+ {id:'ugc', name:'Penjaga Toko', role:'Website toko UGC', svg:'cart', repo:'ornakuy.ugc', workflows:[], pos:{card:[1003,573,1262,656],pill:[1120,768]}},
 ];
 const LOG_TABS = [1442,199,1656,229], LOG_BOX = [1442,238,1656,690];
 const STATUS_GIST = '13d4d5d6b96a08523836cb584facaa43';
@@ -95,15 +102,17 @@ const ago=t=>{const m=Math.round((Date.now()-new Date(t))/60000);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
 
-const W=1672,H=941, px=(x)=>x/W*100+'%', py=(y)=>y/H*100+'%';
+const W=1670,H=941, px=(x)=>x/W*100+'%', py=(y)=>y/H*100+'%';
 const box=(b)=>`left:${px(b[0])};top:${py(b[1])};width:${px(b[2]-b[0])};height:${py(b[3]-b[1])}`;
 const at=(p)=>`left:${px(p[0])};top:${py(p[1])}`;
 
+const IC={box:'📦',tag:'🏷️',img:'🖼️',hanger:'👗',table:'📊',cart:'🛒'};
+const SVG={box:'<path d="M12 2 3 7v10l9 5 9-5V7z"/><path d="M3 7l9 5 9-5M12 12v10"/>',tag:'<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="7.5" r="1.5"/>',img:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="m3 17 5-5 4 4 3-3 6 6"/><circle cx="15.5" cy="8.5" r="1.5"/>',hanger:'<path d="M12 7a2 2 0 1 1 2-2"/><path d="M12 7v2L2 17h20L12 9"/>',table:'<rect x="3" y="4" width="18" height="16" rx="1"/><path d="M3 9h18M3 14h18M9 4v16M15 4v16"/>',cart:'<path d="M2 3h3l3 12h11l2-8H6"/><circle cx="9" cy="19" r="1.6"/><circle cx="18" cy="19" r="1.6"/>'};
 const CHIP={idle:'Siap',working:'Sedang bekerja',done:'Selesai',error:'Error'};
 let TAB='semua', FEED=[];
 function renderLog(){
   const f=FEED.filter(e=>TAB==='semua'||e.cat===TAB).slice(0,30);
-  document.querySelector('#room .log').innerHTML=f.map(e=>`<a class="ev" href="${e.url}" target="_blank"><span class="i">${e.who.ic}</span><span class="b"><span class="h"><b>${esc(e.who.name)}</b><em class="c ${e.k}">${e.cat==='sistem'?'Kode':CHIP[e.k]}</em></span><span class="x">${esc(e.txt)}</span><small>${ago(e.t)}</small></span></a>`).join('')
+  document.querySelector('#room .log').innerHTML=f.map(e=>`<a class="ev" href="${e.url}" target="_blank"><span class="i">${IC[e.who.svg]}</span><span class="b"><span class="h"><b>${esc(e.who.name)}</b><em class="c ${e.k}">${e.cat==='sistem'?'Kode':CHIP[e.k]}</em></span><span class="x">${esc(e.txt)}</span><small>${ago(e.t)}</small></span></a>`).join('')
     ||'<div class="empty">✦<br><b>Belum ada aktivitas.</b><br>Aktivitas dari semua agent akan muncul di sini.</div>';
 }
 async function load(){
@@ -142,7 +151,9 @@ async function load(){
       feed.push({t:hb.time,k:st,cat:'agent',who:a,txt:hb.task||st,url:'https://github.com/'+OWNER+'/'+a.repo});}
     const link=active?.html_url||failed?.html_url||`https://github.com/${OWNER}/${a.repo}${a.workflows.length?'/actions':''}`;
     const p=a.pos;
-    out+=`<div class="${st}"><a class="o chip" style="${box(p.chip)}" href="${link}" target="_blank">${CHIP[st]}</a>
+    out+=`<div class="${st}"><a class="o card" style="${box(p.card)}" href="${link}" target="_blank">
+        <svg viewBox="0 0 24 24">${SVG[a.svg]}</svg><span class="ct"><b>${esc(a.name)}</b><small>${esc(a.role)}</small></span>
+        <span class="chip">${CHIP[st]}</span></a>
       <div class="o pill" style="${at(p.pill)}"><div class="t">${say}</div><small>${t?ago(t):'belum ada aktivitas'}</small></div></div>`;
   }
   feed.sort((x,y)=>new Date(y.t)-new Date(x.t)); FEED=feed;
