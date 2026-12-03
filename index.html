@@ -50,7 +50,7 @@
 <div id="lock"><div class="box"><div style="font-size:30px">✦</div><h1>ORNA</h1><p>+ AGENT +</p>
  <input id="pw" type="password" inputmode="numeric" autocomplete="current-password" placeholder="Sandi" autofocus>
  <button type="button" id="pwbtn">Masuk</button><div id="pwerr"></div></div></div>
-<div class="top"><b>✦ AGENT ORNA</b><span><span id="upd">memuat…</span> · <span id="rate"></span> <button onclick="load()">↻ Refresh</button></span></div>
+<div class="top"><b>✦ AGENT ORNA</b><span><span id="upd">memuat…</span> · <span id="rate"></span> <button onclick="setToken()" title="Token GitHub baca-saja (jatah 5.000/jam)">⚙ Token</button> <button onclick="load()">↻ Refresh</button></span></div>
 <div class="wrap"><div class="room" id="room"></div></div>
 <script>
 /* ====== ATUR TIM DI SINI (tidak memakai token AI sama sekali) ======
@@ -81,6 +81,7 @@ async function gh(path){
   try{
     const r=await fetch(API+path,{headers:h});
     rateLeft=r.headers.get('x-ratelimit-remaining')??rateLeft;
+    if(r.status===401&&ghToken){try{localStorage.removeItem('gh_token')}catch(e){};ghToken=null;alert('Token GitHub tidak berlaku, dihapus. Klik ⚙ Token untuk mengisi ulang.');return gh(path)}
     if(r.status===304) return cache[path].data;
     if(!r.ok) return cache[path]?.data ?? null;
     const data=await r.json();
@@ -151,8 +152,9 @@ async function load(){
   room.innerHTML=out; renderLog(); room.querySelector('.log').scrollTop=sc;
   room.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{TAB=b.dataset.k;room.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));renderLog()});
   document.getElementById('upd').textContent='update '+new Date().toLocaleTimeString('id-ID');
-  document.getElementById('rate').textContent='kuota GitHub '+rateLeft;
+  document.getElementById('rate').textContent='kuota GitHub '+rateLeft+(ghToken?' (token)':'');
 }
+function setToken(){const v=prompt('Tempel token GitHub baca-saja (kosongkan untuk menghapus).\nBuat di: github.com/settings/personal-access-tokens/new → Public repositories (read-only)',ghToken||'');if(v===null)return;try{v.trim()?localStorage.setItem('gh_token',v.trim()):localStorage.removeItem('gh_token')}catch(e){};ghToken=v.trim()||null;load()}
 const PW_HASH='142f9b6f0fc4b0';
 const hash=s=>{let a=0xdeadbeef,b=0x41c6ce57;for(const c of s){const k=c.charCodeAt(0);a=Math.imul(a^k,2654435761);b=Math.imul(b^k,1597334677)}a=Math.imul(a^(a>>>16),2246822507)^Math.imul(b^(b>>>13),3266489909);b=Math.imul(b^(b>>>16),2246822507)^Math.imul(a^(a>>>13),3266489909);return (4294967296*(2097151&b)+(a>>>0)).toString(16)};
 const store={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
