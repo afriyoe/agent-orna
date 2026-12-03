@@ -72,13 +72,14 @@ const AGENTS = [
  {id:'poster', name:'Tukang Poster', role:'Auto-post VSPhone & Discord', svg:'img', repo:'ornakuy-poster-bot', workflows:['poster.yml','vsphone-post.yml','vsphone-scheduler.yml','vsphone-dryrun.yml','vsphone-test.yml','build-sharehelper.yml'], pos:{card:[230,326,478,406],pill:[385,538]}},
  {id:'outfit', name:'Stylist', role:'Racik outfit UGC harian', svg:'hanger', repo:'orna-outfit-lab', workflows:['daily.yml'], gistKey:'outfit', staleMin:1440, pos:{card:[1147,326,1389,402],pill:[1215,535]}},
  {id:'sheets', name:'Admin Sheets', role:'Catat penjualan di Google Sheets', svg:'table', repo:'ornakuy-sales-robux', path:'apps-script', workflows:[], gistKey:'sheets', staleMin:30, pos:{card:[436,573,700,656],pill:[470,768]}},
- {id:'ugc', name:'Penjaga Toko', role:'Website toko UGC', svg:'cart', repo:'ornakuy.ugc', workflows:[], pos:{card:[1003,573,1262,656],pill:[1120,768]}},
+ {id:'ugc', name:'Analis Toko', role:'Penjualan UGC Roblox', svg:'cart', repo:'ornakuy.ugc', workflows:[], gistKey:'toko', staleMin:1440, pos:{card:[1003,573,1262,656],pill:[1120,768]}},
 ];
 const LOG_TABS = [1442,199,1656,229], LOG_BOX = [1442,238,1656,690];
 const STATUS_GIST = '13d4d5d6b96a08523836cb584facaa43';
 const SHEETS_URL = 'https://script.google.com/macros/s/AKfycbz24_C0SC7M7OcDTH90RDCmS0otxzAfCtdJ2y9wt--Nq3qHdlXV3WmFVnGLJJ3OKZzv/exec';
 const OUTFIT_DATA = 'https://afriyoe.github.io/orna-outfit-lab/data/';
 const OUTFIT_BOT = 'https://script.google.com/macros/s/AKfycbwul7NhO4aff8OJ9a1FnS6oLpBW13T8JmM3RsYDm2D2iNYfRUk7NMArshS1lzbhWg5TPg/exec';
+const TOKO_URL = 'https://script.google.com/macros/s/AKfycbziI9ASHmb9LrZmzxgGgMMdN8Y0XOvFOqlax0YX8oJC70HkBol7UH79-4mbKw8mV7ybCQ/exec';
 const REFRESH_MIN = 2, DONE_WINDOW_MIN = 60;
 /* ================================================================== */
 const API='https://api.github.com';
@@ -136,6 +137,14 @@ async function load(){
     let n=0; if(key.startsWith(today)){const d=await (await fetch(OUTFIT_DATA+key+'.json',{cache:'no-store'})).json(); n=(d.outfits||[]).length}
     const b=await (await fetch(OUTFIT_BOT+'?status=1')).json(), busy=(b.antri||0)+(b.proses||0);
     local.outfit={state:busy?'working':(n?'done':'idle'), task:`Hari ini: ${n} outfit diracik · ${b.selesaiHariIni||0} dibuat AI`+(busy?` · ${busy} antri`:''), time:new Date().toISOString()};
+  }catch(e){}
+  // Analis Toko: ringkasan penjualan UGC hari ini (dari data ekspor penjualan Roblox)
+  try{
+    const s=await (await fetch(TOKO_URL+'?status=1')).json();
+    if(s.ok){const H=s.hariIni,K=s.kemarin,lag=(Date.now()-new Date(s.terakhir))/864e5;
+      const f=n=>Number(n||0).toLocaleString('id-ID');
+      local.toko=lag>2?{state:'error',task:`Data penjualan berhenti sejak ${new Date(s.terakhir).toLocaleDateString('id-ID',{day:'numeric',month:'short'})} — cek email ekspor Roblox`,time:new Date().toISOString()}
+        :{state:H.pcs?'done':'idle',task:`Hari ini: ${f(H.pcs)} pcs · R$${f(H.rev)} · ${f(H.pembeli)} pembeli (kemarin ${f(K.pcs)} pcs)`,time:new Date().toISOString()};}
   }catch(e){}
   if(SHEETS_URL){try{Object.assign(local,await (await fetch(SHEETS_URL+'?status=1')).json())}catch(e){}}
   try{localStorage.setItem('gh_cache',JSON.stringify(cache))}catch(e){}
