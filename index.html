@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agent ORNA</title>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#141826;--panel:#1e2336;--line:#2e3552;--txt:#e6e9f5;--mut:#8a91b0;--ok:#3ddc84;--run:#ffc93c;--err:#ff5d6c;--idle:#6c7393}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:14px Inter,system-ui,sans-serif}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:14px 20px;border-bottom:2px solid var(--line)}
+h1{font:14px 'Press Start 2P',monospace;margin:0;color:#ffd36b}
+.meta{color:var(--mut);font-size:12px;display:flex;gap:14px;align-items:center}
+button{background:var(--panel);color:var(--txt);border:1px solid var(--line);border-radius:6px;padding:6px 10px;cursor:pointer}
+main{display:grid;grid-template-columns:1fr 340px;gap:16px;padding:16px}
+@media(max-width:900px){main{grid-template-columns:1fr}}
+.office{position:relative;border:4px solid #3a2f25;border-radius:8px;padding:24px;min-height:520px;
+ background:repeating-conic-gradient(#2a2433 0 25%,#241f2d 0 50%) 0 0/48px 48px;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:28px;align-content:start}
+.office:before{content:"";position:absolute;inset:0 0 auto 0;height:14px;background:#3a2f25}
+.desk{position:relative;padding-top:70px}
+.bubble{position:absolute;top:0;left:0;right:0;background:#fff;color:#222;border-radius:8px;padding:7px 9px;font-size:12px;line-height:1.35;
+ min-height:52px;box-shadow:0 3px 0 #0004;overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}
+.bubble:after{content:"";position:absolute;bottom:-8px;left:38px;border:8px solid transparent;border-top-color:#fff;border-bottom:0}
+.station{display:flex;align-items:flex-end;gap:10px;height:96px}
+.agent{font-size:46px;line-height:1;filter:drop-shadow(0 4px 0 #0006);transform-origin:bottom}
+.working .agent{animation:bob .5s infinite alternate}
+.error .agent{animation:shake .3s infinite}
+.idle .agent{opacity:.75}
+@keyframes bob{to{transform:translateY(-5px) rotate(-3deg)}}
+@keyframes shake{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+.table{flex:1;height:58px;background:#8b5e3c;border-bottom:10px solid #5d3d26;border-radius:4px;position:relative}
+.monitor{position:absolute;left:18px;top:-44px;width:62px;height:42px;background:#111;border:4px solid #444;border-radius:4px}
+.monitor:after{content:"";position:absolute;left:23px;bottom:-12px;width:8px;height:8px;background:#444}
+.screen{position:absolute;inset:3px;background:var(--idle);opacity:.35}
+.working .screen{background:var(--run);opacity:1;animation:flick 1s infinite steps(2)}
+.done .screen{background:var(--ok);opacity:.8}.error .screen{background:var(--err);opacity:1;animation:flick .4s infinite steps(2)}
+@keyframes flick{50%{opacity:.55}}
+.mug{position:absolute;right:16px;top:-14px;font-size:16px}
+.plate{margin-top:10px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:9px 11px}
+.name{font:10px 'Press Start 2P',monospace;display:flex;justify-content:space-between;align-items:center;gap:6px}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--idle);flex:none}
+.working .dot{background:var(--run)}.done .dot{background:var(--ok)}.error .dot{background:var(--err)}
+.role{color:var(--mut);font-size:12px;margin-top:5px}.when{color:var(--mut);font-size:11px;margin-top:3px}
+.plate a{color:#9fb4ff;font-size:11px;text-decoration:none}
+aside{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px;max-height:calc(100vh - 110px);overflow:auto}
+aside h2{font:11px 'Press Start 2P',monospace;margin:0 0 12px;color:#ffd36b}
+.ev{border-left:3px solid var(--idle);padding:4px 0 4px 10px;margin-bottom:10px;font-size:12px}
+.ev b{display:block}.ev small{color:var(--mut)}
+.ev.success{border-color:var(--ok)}.ev.failure{border-color:var(--err)}.ev.in_progress,.ev.queued{border-color:var(--run)}.ev.commit{border-color:#7aa2ff}
+.legend{display:flex;gap:12px;font-size:12px;color:var(--mut)}.legend span:before{content:"●";margin-right:4px}
+.l1:before{color:var(--run)}.l2:before{color:var(--ok)}.l3:before{color:var(--err)}.l4:before{color:var(--idle)}
+</style>
+</head>
+<body>
+<div id="lock" style="position:fixed;inset:0;z-index:9;background:var(--bg);display:flex;align-items:center;justify-content:center">
+ <div style="background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:28px;text-align:center;width:300px">
+  <div style="font-size:42px">🔐</div><h1 style="margin:12px 0 18px">AGENT ORNA</h1>
+  <input id="pw" type="password" inputmode="numeric" autocomplete="current-password" placeholder="Sandi" autofocus
+   style="width:100%;padding:10px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--txt);font-size:18px;text-align:center;letter-spacing:6px">
+  <button type="button" id="pwbtn" style="width:100%;margin-top:12px;padding:10px">Masuk</button>
+  <div id="pwerr" style="color:var(--err);font-size:12px;margin-top:10px"></div>
+ </div>
+</div>
+<header>
+ <h1>🏢 AGENT ORNA</h1>
+ <div class="legend"><span class="l1">kerja</span><span class="l2">selesai</span><span class="l3">error</span><span class="l4">santai</span></div>
+ <div class="meta"><span id="upd">memuat…</span><span id="rate"></span><button onclick="load()">↻ Refresh</button></div>
+</header>
+<main>
+ <section class="office" id="office"></section>
+ <aside><h2>📋 LOG AKTIVITAS</h2><div id="feed"></div></aside>
+</main>
+<script>
+/* ====== ATUR TIM DI SINI (tidak memakai token AI sama sekali) ====== */
+const OWNER = 'afriyoe';
+const AGENTS = [
+ {id:'robux',  name:'Kurir Robux',   emoji:'🤖', role:'Kirim Robux ke pembeli', repo:'ornakuy-sales-robux', workflows:['robux-send.yml','robux-worker.yml']},
+ {id:'price',  name:'Pengatur Harga',emoji:'🕵️', role:'Harga & stok VCGamers (Mac)', repo:'ornakuy-sales-robux', path:'tools/vcgamers-pesanan.user.js', workflows:[], gistKey:'vcgamers', staleMin:15},
+ {id:'poster', name:'Tukang Poster', emoji:'🎨', role:'Auto-post VSPhone & Discord', repo:'ornakuy-poster-bot', workflows:['poster.yml','vsphone-post.yml','vsphone-scheduler.yml','vsphone-dryrun.yml','vsphone-test.yml','build-sharehelper.yml']},
+ {id:'outfit', name:'Stylist',       emoji:'👗', role:'Racik outfit UGC harian', repo:'orna-outfit-lab', workflows:['daily.yml']},
+ {id:'sheets', name:'Admin Sheets', emoji:'📊', role:'Catat penjualan di Google Sheets', repo:'ornakuy-sales-robux', path:'apps-script', workflows:[], gistKey:'sheets', staleMin:30},
+ {id:'ugc',    name:'Penjaga Toko',  emoji:'🛍️', role:'Website toko UGC', repo:'ornakuy.ugc', workflows:[]},
+];
+const STATUS_GIST = '13d4d5d6b96a08523836cb584facaa43';          // isi dengan Gist ID dari install-heartbeat.sh (bot di Mac)
+const SHEETS_URL = 'https://script.google.com/macros/s/AKfycbz24_C0SC7M7OcDTH90RDCmS0otxzAfCtdJ2y9wt--Nq3qHdlXV3WmFVnGLJJ3OKZzv/exec'; // status Apps Script (tanpa token)
+const REFRESH_MIN = 2;          // auto refresh tiap 2 menit
+const DONE_WINDOW_MIN = 60;      // "selesai" jika sukses < 60 menit lalu
+/* ================================================================== */
+
+const API='https://api.github.com';
+let ghToken=null;try{ghToken=localStorage.getItem('gh_token')}catch(e){} // opsional: token GitHub read-only agar limit 5000/jam
+let cache={};try{cache=JSON.parse(localStorage.getItem('gh_cache')||'{}')}catch(e){}
+let rateLeft='?';
+
+async function gh(path){
+  const h={'Accept':'application/vnd.github+json'};
+  if(ghToken) h.Authorization='Bearer '+ghToken;
+  if(cache[path]?.etag) h['If-None-Match']=cache[path].etag; // 304 = tidak memakan kuota
+  try{
+    const r=await fetch(API+path,{headers:h});
+    rateLeft=r.headers.get('x-ratelimit-remaining')??rateLeft;
+    if(r.status===304) return cache[path].data;
+    if(!r.ok) return cache[path]?.data ?? null;
+    const data=await r.json();
+    cache[path]={etag:r.headers.get('etag'),data};
+    return data;
+  }catch(e){return cache[path]?.data ?? null}
+}
+
+const ago=t=>{const m=Math.round((Date.now()-new Date(t))/60000);
+  if(m<1)return'baru saja';if(m<60)return m+' mnt lalu';const h=Math.round(m/60);if(h<24)return h+' jam lalu';return Math.round(h/24)+' hari lalu'};
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+async function load(){
+  const repos=[...new Set(AGENTS.map(a=>a.repo))];
+  const runsBy={}, commitsBy={};
+  await Promise.all([
+    ...repos.map(async r=>{runsBy[r]=(await gh(`/repos/${OWNER}/${r}/actions/runs?per_page=20`))?.workflow_runs||[]}),
+    ...AGENTS.map(async a=>{commitsBy[a.id]=(await gh(`/repos/${OWNER}/${a.repo}/commits?per_page=5${a.path?'&path='+a.path:''}`))||[]}),
+  ]);
+  let local={};
+  if(STATUS_GIST){try{Object.values((await gh('/gists/'+STATUS_GIST))?.files||{}).forEach(f=>{try{Object.assign(local,JSON.parse(f.content||'{}'))}catch(e){}})}catch(e){}}
+  if(SHEETS_URL){try{Object.assign(local,await (await fetch(SHEETS_URL+'?status=1')).json())}catch(e){}}
+  try{localStorage.setItem('gh_cache',JSON.stringify(cache))}catch(e){}
+
+  const feed=[];
+  const html=AGENTS.map(a=>{
+    const runs=runsBy[a.repo].filter(x=>a.workflows.some(w=>x.path?.endsWith(w)));
+    const commits=Array.isArray(commitsBy[a.id])?commitsBy[a.id]:[];
+    runs.slice(0,6).forEach(x=>feed.push({t:x.updated_at,cls:x.conclusion||x.status,who:a,txt:`${x.name} → ${x.conclusion||x.status}`,url:x.html_url}));
+    commits.slice(0,3).forEach(c=>feed.push({t:c.commit.author.date,cls:'commit',who:a,txt:'Commit: '+c.commit.message.split('\n')[0],url:c.html_url}));
+
+    const active=runs.find(x=>x.status==='in_progress'||x.status==='queued');
+    // status terakhir per workflow -> error jika salah satu terakhirnya gagal
+    const latestPer={};runs.forEach(x=>{if(!latestPer[x.path])latestPer[x.path]=x});
+    const failed=Object.values(latestPer).find(x=>x.conclusion==='failure');
+    const last=runs[0], lastC=commits[0];
+    let st='idle',say='Lagi santai ☕ menunggu tugas berikutnya',t=lastC?.commit.author.date;
+    if(active){st='working';say=`Sedang mengerjakan: <b>${esc(active.name)}</b>…`;t=active.run_started_at||active.created_at}
+    else if(failed){st='error';say=`Waduh, <b>${esc(failed.name)}</b> gagal! Perlu dicek.`;t=failed.updated_at}
+    else if(last&&last.conclusion==='success'&&(Date.now()-new Date(last.updated_at))/60000<DONE_WINDOW_MIN){st='done';say=`Beres: <b>${esc(last.name)}</b> ✅`;t=last.updated_at}
+    else if(lastC&&(Date.now()-new Date(lastC.commit.author.date))/60000<DONE_WINDOW_MIN){st='working';say='Baru update kode: '+esc(lastC.commit.message.split('\n')[0])}
+    else if(lastC){say='Terakhir: '+esc(lastC.commit.message.split('\n')[0])}
+    const hb=a.gistKey&&local[a.gistKey];
+    if(hb){const stale=(Date.now()-new Date(hb.time))/60000>(a.staleMin||15);
+      st=stale?'error':hb.state;t=hb.time;
+      say=stale?(a.gistKey==='vcgamers'?'Mac tidak mengirim kabar >15 mnt (mati/tidur?)':'Tidak ada kabar >'+a.staleMin+' mnt, cek trigger Apps Script'):(hb.state==='working'?'Sedang jalan: ':hb.state==='error'?'Masalah: ':'')+esc(hb.task);
+      feed.push({t:hb.time,cls:st==='working'?'in_progress':st==='error'?'failure':'success',who:a,txt:(a.gistKey==='vcgamers'?'Mac: ':'Sheets: ')+(hb.task||st),url:'https://gist.github.com/'+STATUS_GIST});}
+    const link=active?.html_url||failed?.html_url||`https://github.com/${OWNER}/${a.repo}${a.workflows.length?'/actions':''}`;
+    return `<div class="desk ${st}">
+      <div class="bubble">${say}</div>
+      <div class="station"><div class="agent">${a.emoji}</div>
+        <div class="table"><div class="monitor"><div class="screen"></div></div><div class="mug">☕</div></div></div>
+      <div class="plate"><div class="name">${esc(a.name)}<span class="dot"></span></div>
+        <div class="role">${esc(a.role)}</div>
+        <div class="when">${t?ago(t):'belum ada aktivitas'} · <a href="${link}" target="_blank">${esc(a.repo)} ↗</a></div></div>
+    </div>`}).join('');
+  document.getElementById('office').innerHTML=html;
+
+  feed.sort((x,y)=>new Date(y.t)-new Date(x.t));
+  document.getElementById('feed').innerHTML=feed.slice(0,30).map(e=>
+    `<div class="ev ${e.cls}"><b>${e.who.emoji} ${esc(e.who.name)}</b><a href="${e.url}" target="_blank" style="color:inherit;text-decoration:none">${esc(e.txt)}</a><br><small>${ago(e.t)}</small></div>`).join('')||'<small>Belum ada aktivitas.</small>';
+  document.getElementById('upd').textContent='update '+new Date().toLocaleTimeString('id-ID');
+  document.getElementById('rate').textContent='kuota GitHub: '+rateLeft;
+}
+const PW_HASH='142f9b6f0fc4b0';
+const hash=s=>{let a=0xdeadbeef,b=0x41c6ce57;for(const c of s){const k=c.charCodeAt(0);a=Math.imul(a^k,2654435761);b=Math.imul(b^k,1597334677)}a=Math.imul(a^(a>>>16),2246822507)^Math.imul(b^(b>>>13),3266489909);b=Math.imul(b^(b>>>16),2246822507)^Math.imul(a^(a>>>13),3266489909);return (4294967296*(2097151&b)+(a>>>0)).toString(16)};
+const store={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+let started=false;
+function start(){const l=document.getElementById('lock');if(l)l.remove();if(!started){started=true;load();setInterval(load,REFRESH_MIN*60000)}}
+function unlock(e){if(e)e.preventDefault();const pw=document.getElementById('pw');
+  if(hash('ornakuy:'+pw.value.trim())===PW_HASH){store.set('office_ok',PW_HASH);start()}
+  else{document.getElementById('pwerr').textContent='Sandi salah';pw.value=''}}
+document.getElementById('pw').addEventListener('keydown',e=>{if(e.key==='Enter')unlock(e)});
+document.getElementById('pwbtn').addEventListener('click',unlock);
+if(store.get('office_ok')===PW_HASH)start();
+</script>
+</body>
+</html>
