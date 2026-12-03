@@ -70,13 +70,15 @@ const AGENTS = [
  {id:'robux', name:'Kurir Robux', role:'Kirim Robux ke pembeli', svg:'box', repo:'ornakuy-sales-robux', workflows:['robux-send.yml','robux-worker.yml'], pos:{card:[382,100,610,178],pill:[445,302]}},
  {id:'price', name:'Pengatur Harga', role:'Harga & stok VCGamers (Mac)', svg:'tag', repo:'ornakuy-sales-robux', path:'tools/vcgamers-pesanan.user.js', workflows:[], gistKey:'vcgamers', staleMin:15, pos:{card:[1083,100,1311,178],pill:[1150,302]}},
  {id:'poster', name:'Tukang Poster', role:'Auto-post VSPhone & Discord', svg:'img', repo:'ornakuy-poster-bot', workflows:['poster.yml','vsphone-post.yml','vsphone-scheduler.yml','vsphone-dryrun.yml','vsphone-test.yml','build-sharehelper.yml'], pos:{card:[230,326,478,406],pill:[385,538]}},
- {id:'outfit', name:'Stylist', role:'Racik outfit UGC harian', svg:'hanger', repo:'orna-outfit-lab', workflows:['daily.yml'], pos:{card:[1147,326,1389,402],pill:[1215,535]}},
+ {id:'outfit', name:'Stylist', role:'Racik outfit UGC harian', svg:'hanger', repo:'orna-outfit-lab', workflows:['daily.yml'], gistKey:'outfit', staleMin:1440, pos:{card:[1147,326,1389,402],pill:[1215,535]}},
  {id:'sheets', name:'Admin Sheets', role:'Catat penjualan di Google Sheets', svg:'table', repo:'ornakuy-sales-robux', path:'apps-script', workflows:[], gistKey:'sheets', staleMin:30, pos:{card:[436,573,700,656],pill:[470,768]}},
  {id:'ugc', name:'Penjaga Toko', role:'Website toko UGC', svg:'cart', repo:'ornakuy.ugc', workflows:[], pos:{card:[1003,573,1262,656],pill:[1120,768]}},
 ];
 const LOG_TABS = [1442,199,1656,229], LOG_BOX = [1442,238,1656,690];
 const STATUS_GIST = '13d4d5d6b96a08523836cb584facaa43';
 const SHEETS_URL = 'https://script.google.com/macros/s/AKfycbz24_C0SC7M7OcDTH90RDCmS0otxzAfCtdJ2y9wt--Nq3qHdlXV3WmFVnGLJJ3OKZzv/exec';
+const OUTFIT_DATA = 'https://afriyoe.github.io/orna-outfit-lab/data/';
+const OUTFIT_BOT = 'https://script.google.com/macros/s/AKfycbwul7NhO4aff8OJ9a1FnS6oLpBW13T8JmM3RsYDm2D2iNYfRUk7NMArshS1lzbhWg5TPg/exec';
 const REFRESH_MIN = 2, DONE_WINDOW_MIN = 60;
 /* ================================================================== */
 const API='https://api.github.com';
@@ -127,6 +129,14 @@ async function load(){
   ]);
   let local={};
   if(STATUS_GIST){try{Object.values((await gh('/gists/'+STATUS_GIST))?.files||{}).forEach(f=>{try{Object.assign(local,JSON.parse(f.content||'{}'))}catch(e){}})}catch(e){}}
+  // Stylist: hasil akhir hari ini = outfit yang diracik + gambar yang sudah dibuat AI
+  try{
+    const idx=await (await fetch(OUTFIT_DATA+'index.json',{cache:'no-store'})).json(), key=idx[idx.length-1]||'';
+    const today=new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Jakarta'});
+    let n=0; if(key.startsWith(today)){const d=await (await fetch(OUTFIT_DATA+key+'.json',{cache:'no-store'})).json(); n=(d.outfits||[]).length}
+    const b=await (await fetch(OUTFIT_BOT+'?status=1')).json(), busy=(b.antri||0)+(b.proses||0);
+    local.outfit={state:busy?'working':(n?'done':'idle'), task:`Hari ini: ${n} outfit diracik · ${b.selesaiHariIni||0} dibuat AI`+(busy?` · ${busy} antri`:''), time:new Date().toISOString()};
+  }catch(e){}
   if(SHEETS_URL){try{Object.assign(local,await (await fetch(SHEETS_URL+'?status=1')).json())}catch(e){}}
   try{localStorage.setItem('gh_cache',JSON.stringify(cache))}catch(e){}
 
