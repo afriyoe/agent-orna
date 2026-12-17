@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ORNA Hub — Reporting & Keputusan</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/lz-string/1.5.0/lz-string.min.js"></script>
+<style>
+:root{--bg:#0f0f10;--card:#18181a;--card2:#1f1f22;--line:#2c2c30;--tx:#ececee;--mut:#9a9aa2;--acc:#c7b8ff;--green:#4ade80;--yel:#fbbf24;--red:#f87171;--blue:#7cc4ff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{position:sticky;top:0;z-index:5;background:rgba(15,15,16,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top{display:flex;align-items:center;gap:10px;padding:12px 16px;flex-wrap:wrap}
+.top h1{font-size:17px;margin:0;letter-spacing:.3px}
+.top h1 b{color:var(--acc)}
+.top .sp{flex:1}
+.muted{color:var(--mut)}
+.small{font-size:12px}
+button,.btn{background:var(--card2);color:var(--tx);border:1px solid var(--line);border-radius:9px;padding:7px 12px;font:inherit;font-size:13px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+button:hover,.btn:hover{border-color:#4a4a52}
+.btn.pri{background:var(--acc);color:#111;border-color:var(--acc);font-weight:600}
+nav{display:flex;gap:4px;overflow-x:auto;padding:0 12px 10px;scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+nav button{border-radius:999px;padding:6px 12px;background:transparent}
+nav button.on{background:var(--tx);color:#111;border-color:var(--tx);font-weight:600}
+nav .dot{width:7px;height:7px;border-radius:50%;display:inline-block;background:#555}
+main{max-width:1180px;margin:0 auto;padding:16px}
+.panel{display:none}.panel.on{display:block}
+.ph{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.ph h2{margin:0;font-size:20px}
+.ph .sp{flex:1}
+.grid{display:grid;gap:12px}
+.k4{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.k2{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.card h3{margin:0 0 10px;font-size:13px;text-transform:uppercase;letter-spacing:.6px;color:var(--mut);font-weight:600}
+.kpi .v{font-size:24px;font-weight:700;margin-top:2px}
+.kpi .l{color:var(--mut);font-size:12px}
+.kpi .d{font-size:12px;margin-top:3px}
+.up{color:var(--green)}.down{color:var(--red)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mut);font-weight:600;font-size:12px}
+td.r,th.r{text-align:right}
+.tw{overflow-x:auto}
+.pill{display:inline-block;padding:1px 8px;border-radius:999px;font-size:11.5px;font-weight:600;background:#2a2a2e}
+.p-ok{background:rgba(74,222,128,.15);color:var(--green)}
+.p-bad{background:rgba(248,113,113,.15);color:var(--red)}
+.p-run{background:rgba(124,196,255,.15);color:var(--blue)}
+.p-warn{background:rgba(251,191,36,.15);color:var(--yel)}
+.dec{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}
+.dec:last-child{border-bottom:0}
+.dec .ic{width:10px;height:10px;border-radius:50%;margin-top:5px;flex:none}
+.dec .m{font-size:11.5px;color:var(--mut)}
+.dec .b{flex:1}
+.dec button{font-size:12px;padding:4px 9px}
+.mods{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
+.mod{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:6px}
+.mod .t{display:flex;align-items:center;gap:8px;font-weight:600}
+.mod .row{display:flex;gap:6px;margin-top:auto;padding-top:6px}
+.bars{display:flex;align-items:flex-end;gap:3px;height:90px;margin-top:6px}
+.bars div{flex:1;background:var(--acc);border-radius:3px 3px 0 0;min-height:2px;position:relative}
+.bars div.today{background:var(--blue)}
+.bl{display:flex;gap:3px;font-size:10px;color:var(--mut)}
+.bl span{flex:1;text-align:center}
+.empty{padding:14px;border:1px dashed var(--line);border-radius:10px;color:var(--mut);font-size:13px}
+textarea,input{width:100%;background:var(--card2);color:var(--tx);border:1px solid var(--line);border-radius:9px;padding:8px;font:inherit}
+.log{font-size:13px}
+.log div{padding:6px 0;border-bottom:1px solid var(--line)}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;z-index:20;padding:16px}
+.modal.on{display:flex}
+.modal .box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;max-width:460px;width:100%}
+.modal label{display:block;margin:10px 0 4px;font-size:12.5px;color:var(--mut)}
+a{color:var(--acc)}
+.commit{font-size:12.5px;padding:5px 0;border-bottom:1px solid var(--line)}
+.commit:last-child{border-bottom:0}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <h1>✦ <b>ORNA</b> Hub</h1>
+    <span class="muted small" id="stamp">memuat…</span>
+    <span class="sp"></span>
+    <button id="btnRefresh">↻ Refresh</button>
+    <button id="btnSet">⚙ Pengaturan</button>
+  </div>
+  <nav id="nav"></nav>
+</header>
+<main id="main"></main>
+
+<div class="modal" id="modal"><div class="box">
+  <h3 style="margin:0 0 6px">Pengaturan Hub</h3>
+  <p class="muted small" style="margin:0">Disimpan di browser ini saja. Token GitHub dipakai bersama Agent ORNA.</p>
+  <label>Token GitHub (opsional — wajib untuk repo privat & batas API lebih besar)</label>
+  <input id="sTok" type="password" placeholder="ghp_… / github_pat_…">
+  <label>Batas minimum stok Robux (peringatan merah)</label>
+  <input id="sMin" type="number" min="0">
+  <label>Proyek dianggap "diam" setelah … hari tanpa commit</label>
+  <input id="sIdle" type="number" min="1">
+  <div style="display:flex;gap:8px;margin-top:14px;justify-content:flex-end">
+    <button id="sCancel">Batal</button><button class="btn pri" id="sSave">Simpan</button>
+  </div>
+</div></div>
+
+<script>
+(()=>{
+const OWNER='afriyoe', GH='https://afriyoe.github.io/';
+const MODS=[
+  {id:'sales', name:'Sales Robux', ic:'💰', repos:['ornakuy-sales-robux'], url:GH+'ornakuy-sales-robux/', desc:'Penjualan Robux, stok & limit akun, payout, robot kirim VCGamers'},
+  {id:'ugc', name:'UGC & Keuangan', ic:'👕', repos:['ornakuy.ugc'], url:GH+'ornakuy.ugc/', desc:'Penjualan item UGC, produk, pembeli, marketing, pembukuan'},
+  {id:'poster', name:'Poster Bot', ic:'📲', repos:['ornakuy-poster-bot'], url:GH+'ornakuy-poster-bot/', desc:'Auto-post TikTok (VSPhone/VMOS) & Reels Instagram'},
+  {id:'makeup', name:'Makeup', ic:'💄', repos:['orna-makeup'], url:GH+'orna-makeup/', desc:'Item makeup Roblox (Face/Eyes/Lips) dengan AI'},
+  {id:'emote', name:'Emote', ic:'🕺', repos:['orna-emote','orna-emote-maker'], url:GH+'orna-emote/', desc:'Video dance → emote Roblox (dashboard + mesin pembuat)'},
+  {id:'outfit', name:'Outfit Lab', ic:'🧥', repos:['orna-outfit-lab'], url:GH+'orna-outfit-lab/', desc:'Lab ide & desain outfit ORNA'},
+  {id:'cage', name:'Cage Check', ic:'🧩', repos:['orna-cage-check'], url:GH+'orna-cage-check/', desc:'Penilaian caging & rigging layered clothing'},
+  {id:'cerita', name:'Studio Cerita', ic:'🎬', repos:['studio-cerita','ornakuy-roblox-story-video'], url:GH+'studio-cerita/', desc:'Video cerita Roblox AI (Studio Cerita + story video privat)'},
+  {id:'agent', name:'Agent ORNA', ic:'🤖', repos:['agent-orna'], url:GH+'agent-orna/', desc:'Kantor agen ORNA — status workflow semua repo'},
+];
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>new Intl.NumberFormat('id-ID').format(Math.round(+n||0));
+const rp=n=>'Rp '+fmt(n);
+const pad=n=>String(n).padStart(2,'0');
+const iso=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const dAgo=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d)};
+const TODAY=()=>iso(new Date());
+const num=v=>typeof v==='number'?v:(+String(v??'').replace(/[^\d.-]/g,'')||0);
+const ls=(k,f=null)=>{try{const v=localStorage.getItem(k);return v==null?f:JSON.parse(v)}catch(e){return f}};
+const lsRaw=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,typeof v==='string'?v:JSON.stringify(v))}catch(e){}};
+const ago=t=>{if(!t)return '-';const m=(Date.now()-new Date(t))/6e4;if(m<1)return 'baru saja';if(m<60)return Math.round(m)+' mnt lalu';if(m<1440)return Math.round(m/60)+' jam lalu';return Math.round(m/1440)+' hari lalu'};
+const pct=(a,b)=>b?((a-b)/b*100):(a?100:0);
+const delta=(a,b)=>{if(!b&&!a)return '<span class="muted">–</span>';const p=pct(a,b);return `<span class="${p>=0?'up':'down'}">${p>=0?'▲':'▼'} ${Math.abs(p).toFixed(0)}%</span> <span class="muted">vs 7 hari sblm</span>`};
+
+const CFG=Object.assign({min:20000,idle:21},ls('orna-hub-cfg',{}));
+const tok=()=>lsRaw('gh_token')||'';
+const S={gh:{},sales:null,salesErr:'',ugc:null,ugcErr:'',book:null};
+let TAB=lsRaw('orna-hub-tab')||'home';
+
+/* ---------- GitHub ---------- */
+async function gh(path){
+  const h={Accept:'application/vnd.github+json'}; if(tok()) h.Authorization='Bearer '+tok();
+  const r=await fetch('https://api.github.com'+path,{headers:h});
+  if(r.status===401&&tok()) throw new Error('Token GitHub tidak berlaku');
+  if(r.status===403||r.status===429) throw new Error('Batas API GitHub habis — isi token di Pengaturan');
+  if(r.status===404) throw new Error(tok()?'Repo tidak ditemukan':'Repo privat — perlu token');
+  if(!r.ok) throw new Error('GitHub '+r.status);
+  return r.json();
+}
+async function loadRepo(repo,force){
+  const C=ls('orna-hub-gh',{}), c=C[repo];
+  if(!force&&c&&Date.now()-c.at<15*60e3){S.gh[repo]=c;return}
+  try{
+    const [cm,ru]=await Promise.all([gh(`/repos/${OWNER}/${repo}/commits?per_page=5`),gh(`/repos/${OWNER}/${repo}/actions/runs?per_page=30`).catch(()=>({workflow_runs:[]}))]);
+    const o={at:Date.now(),commits:cm.map(x=>({sha:x.sha.slice(0,7),msg:(x.commit.message||'').split('\n')[0],date:x.commit.committer.date,url:x.html_url})),
+      runs:(ru.workflow_runs||[]).map(x=>({name:x.name,st:x.status,cc:x.conclusion,at:x.updated_at||x.created_at,url:x.html_url}))};
+    C[repo]=o; lsSet('orna-hub-gh',C); S.gh[repo]=o;
+  }catch(e){ S.gh[repo]=c?{...c,err:e.message}:{err:e.message,commits:[],runs:[]}; }
+}
+function repoStat(repo){
+  const g=S.gh[repo]||{commits:[],runs:[]}, last=g.commits[0], idleD=last?(Date.now()-new Date(last.date))/864e5:null;
+  const latest={}; for(const r of g.runs) if(!latest[r.name]) latest[r.name]=r;
+  const wf=Object.values(latest), failed=wf.filter(r=>r.st==='completed'&&['failure','timed_out','startup_failure'].includes(r.cc)), running=wf.filter(r=>r.st!=='completed');
+  const fail24=g.runs.filter(r=>r.cc==='failure'&&Date.now()-new Date(r.at)<864e5).length;
+  return {g,last,idleD,wf,failed,running,fail24};
+}
+function modHealth(m){
+  let lvl=0; const why=[];
+  for(const r of m.repos){const s=repoStat(r); if(s.g.err&&!s.last) continue; if(s.failed.length){lvl=2;why.push(s.failed.length+' workflow gagal')} else if(s.idleD!=null&&s.idleD>CFG.idle&&m.repos.length===1){lvl=Math.max(lvl,1);why.push('diam '+Math.round(s.idleD)+' hari')}}
+  if(m.id==='sales'&&S.sales){const k=salesKpi(); if(k&&k.stok<CFG.min){lvl=2;why.push('stok Robux rendah')}}
+  return {lvl,why};
+}
+const LC=['var(--green)','var(--yel)','var(--red)'];
+
+/* ---------- Sales Robux ---------- */
+async function loadSales(){
+  S.salesErr='';
+  const c=ls('ornakuy-sheet-v1');
+  if(c&&c.url&&c.key){
+    try{const r=await fetch(c.url+(c.url.includes('?')?'&':'?')+'key='+encodeURIComponent(c.key)); const j=await r.json(); if(!j.ok) throw new Error(j.error||'gagal'); S.sales=j.data; S.salesSrc='spreadsheet'; lsSet('orna-hub-sales',{at:Date.now(),d:j.data}); return;}
+    catch(e){S.salesErr='Spreadsheet: '+(e.message||e);}
+  }
+  const loc=ls('ornakuy-sales-v1'); if(loc&&Array.isArray(loc.sales)){S.sales=loc;S.salesSrc='browser';return}
+  const h=ls('orna-hub-sales'); if(h){S.sales=h.d;S.salesSrc='cache hub ('+ago(h.at)+')';return}
+  if(!S.salesErr) S.salesErr='Belum tersambung. Buka dashboard Sales Robux sekali di browser ini (yang sudah login spreadsheet).';
+}
+function salesKpi(){
+  const d=S.sales; if(!d) return null;
+  const sales=(d.sales||[]).map(x=>({t:String(x.tanggal||'').slice(0,10),src:x.sumber||'Lainnya',rb:num(x.robux),rp:num(x.pendapatan)}));
+  const sum=(from,to=TODAY())=>sales.filter(x=>x.t>=from&&x.t<=to).reduce((a,x)=>(a.rb+=x.rb,a.rp+=x.rp,a.n++,a),{rb:0,rp:0,n:0});
+  const today=sum(TODAY()), w=sum(dAgo(6)), pw=sum(dAgo(13),dAgo(7)), m=sum(dAgo(29));
+  const acc=d.accounts||[], lim15=dAgo(15);
+  const stok=acc.reduce((a,x)=>a+num(x.saldo),0), sisa=acc.reduce((a,x)=>a+Math.max(0,num(x.sisaLimit)),0);
+  const siap=acc.filter(x=>num(x.sisaLimit)>0&&num(x.saldo)>0&&(!x.tglJoin||String(x.tglJoin).slice(0,10)<=lim15)).length;
+  const habis=acc.filter(x=>num(x.sisaLimit)<=0).length;
+  const bySrc={}; sales.filter(x=>x.t>=dAgo(29)).forEach(x=>{const o=bySrc[x.src]||(bySrc[x.src]={rb:0,rp:0,n:0});o.rb+=x.rb;o.rp+=x.rp;o.n++});
+  const days=[];for(let i=13;i>=0;i--){const t=dAgo(i);days.push({t,v:sales.filter(x=>x.t===t).reduce((a,x)=>a+x.rb,0)})}
+  const po=(d.payouts||[]).filter(x=>String(x.tanggal||'').slice(0,10)>=dAgo(29)).reduce((a,x)=>a+num(x.payout),0);
+  const snaps=(d.snapshots||[]).slice().sort((a,b)=>String(a.tanggal).localeCompare(String(b.tanggal))), snap=snaps[snaps.length-1];
+  const rate=x=>x.rb?x.rp/x.rb:0;
+  return {today,w,pw,m,stok,sisa,siap,habis,nAcc:acc.length,bySrc,days,po,snap,rateW:rate(w),rateM:rate(m),lastT:sales.map(x=>x.t).sort().pop()};
+}
+
+/* ---------- UGC ---------- */
+async function loadUgc(){
+  S.ugcErr='';
+  let sales=null;
+  try{const z=lsRaw('ornakuy-sales-z'); if(z&&window.LZString) sales=JSON.parse(LZString.decompressFromUTF16(z));}catch(e){}
+  const cache=ls('ornakuy-sheet-cache');
+  if(!sales&&cache&&cache.sales) sales=cache.sales;
+  if(!sales||!Array.isArray(sales.tx)||!sales.tx.length){
+    const c=ls('ornakuy-sheet');
+    if(c&&c.url&&c.key){try{const r=await fetch(c.url+(c.url.includes('?')?'&':'?')+new URLSearchParams({action:'sales',key:c.key}));const j=await r.json();if(j.ok&&j.sales&&Array.isArray(j.sales.tx))sales=j.sales;else if(!j.ok)S.ugcErr=j.error||'gagal';}catch(e){S.ugcErr=e.message}}
+  }
+  S.ugc=(sales&&Array.isArray(sales.tx)&&sales.tx.length)?sales:null;
+  S.book=cache&&cache.recs&&cache.recs.book&&Array.isArray(cache.recs.book.tx)?cache.recs.book:null;
+  if(!S.ugc&&!S.ugcErr) S.ugcErr='Belum ada data. Buka dashboard UGC sekali di browser ini supaya datanya tersinkron.';
+}
+function ugcKpi(){
+  const s=S.ugc; if(!s) return null;
+  const tx=s.tx.map(r=>({d:new Date((r[0]+7*3600)*1000).toISOString().slice(0,10),p:r[2],rev:+r[5]||0}));
+  const sum=(from,to=TODAY())=>tx.filter(x=>x.d>=from&&x.d<=to).reduce((a,x)=>(a.n++,a.rev+=x.rev,a),{n:0,rev:0});
+  const w=sum(dAgo(6)),pw=sum(dAgo(13),dAgo(7)),m=sum(dAgo(29)),today=sum(TODAY());
+  const top={}; tx.filter(x=>x.d>=dAgo(6)).forEach(x=>{const o=top[x.p]||(top[x.p]={n:0,rev:0});o.n++;o.rev+=x.rev});
+  const topL=Object.entries(top).sort((a,b)=>b[1].rev-a[1].rev).slice(0,6).map(([p,o])=>({name:(s.p[p]&&s.p[p][0])||('#'+p),...o}));
+  const days=[];for(let i=13;i>=0;i--){const t=dAgo(i);days.push({t,v:tx.filter(x=>x.d===t).reduce((a,x)=>a+x.rev,0)})}
+  const lastD=tx.length?tx[tx.length-1].d:'';
+  // pembukuan bulan ini
+  let fin=null;
+  if(S.book){const mon=TODAY().slice(0,7), rows=S.book.tx.filter(r=>String(r[0]).slice(0,7)===mon);
+    const cat={}; let inn=0,out=0; rows.forEach(r=>{inn+=num(r[3]);out+=num(r[4]);if(num(r[4]))cat[r[1]]=(cat[r[1]]||0)+num(r[4])});
+    fin={inn,out,net:inn-out,cats:Object.entries(cat).sort((a,b)=>b[1]-a[1]).slice(0,5)};}
+  return {w,pw,m,today,topL,days,lastD,fin};
+}
+
+/* ---------- Keputusan ---------- */
+function decisions(){
+  const L=[]; const add=(lvl,mod,txt,act)=>L.push({lvl,mod,txt,act});
+  const k=salesKpi();
+  if(k){
+    if(k.stok<CFG.min) add(2,'sales',`Stok Robux semua akun tinggal ${fmt(k.stok)} (batas ${fmt(CFG.min)}). Isi stok sebelum pesanan menumpuk.`);
+    if(k.nAcc&&k.siap<2) add(1,'sales',`Hanya ${k.siap} akun siap pakai (limit ada, saldo ada, join ≥15 hari). Siapkan akun cadangan.`);
+    const p=pct(k.w.rb,k.pw.rb);
+    if(k.pw.rb&&p<=-25) add(1,'sales',`Robux terjual 7 hari turun ${Math.abs(p).toFixed(0)}% (${fmt(k.w.rb)} vs ${fmt(k.pw.rb)}). Cek harga di VCGamers/IndoBlox & stok toko.`);
+    if(k.pw.rb&&p>=25) add(0,'sales',`Robux terjual 7 hari naik ${p.toFixed(0)}% — pertimbangkan tambah stok & akun.`);
+    if(k.rateM&&k.rateW&&k.rateW<k.rateM*0.95) add(1,'sales',`Harga rata-rata 7 hari ${rp(k.rateW*1000)}/1.000 Robux, di bawah rata-rata 30 hari (${rp(k.rateM*1000)}). Margin menipis.`);
+    if(new Date().getHours()>=15&&!k.today.n) add(1,'sales','Belum ada penjualan Robux tercatat hari ini. Cek robot & toko masih aktif.');
+  }
+  const u=ugcKpi();
+  if(u){
+    const p=pct(u.w.rev,u.pw.rev);
+    if(u.pw.rev&&p<=-20) add(p<=-40?2:1,'ugc',`Revenue UGC 7 hari turun ${Math.abs(p).toFixed(0)}% (${fmt(u.w.rev)} vs ${fmt(u.pw.rev)} Robux). Pertimbangkan rilis produk baru / dorong iklan TikTok.`);
+    if(u.pw.rev&&p>=20) add(0,'ugc',`Revenue UGC 7 hari naik ${p.toFixed(0)}%. Produk teratas: ${u.topL[0]?u.topL[0].name:'-'} — buat varian warnanya.`);
+    if(u.lastD&&u.lastD<dAgo(2)) add(1,'ugc',`Data penjualan UGC terakhir ${u.lastD}. Buka dashboard UGC untuk sinkron.`);
+    if(u.fin&&u.fin.out>u.fin.inn) add(2,'ugc',`Pengeluaran bulan ini (${rp(u.fin.out)}) lebih besar dari pemasukan (${rp(u.fin.inn)}). Terbesar: ${u.fin.cats[0]?u.fin.cats[0][0]:'-'}.`);
+  }
+  for(const m of MODS) for(const r of m.repos){
+    const s=repoStat(r);
+    s.failed.forEach(f=>add(2,m.id,`Workflow "${f.name}" (${r}) gagal ${ago(f.at)}. Cek log sebelum jalan lagi.`,f.url));
+    if(s.idleD!=null&&s.idleD>CFG.idle) add(1,m.id,`${r} tidak ada commit ${Math.round(s.idleD)} hari. Lanjutkan, jeda, atau arsipkan?`);
+  }
+  if(!S.sales) add(1,'sales','Data Sales Robux belum tersambung ke hub.');
+  if(!S.ugc) add(1,'ugc','Data UGC belum tersambung ke hub.');
+  return L.sort((a,b)=>b.lvl-a.lvl);
+}
+
+/* ---------- Catatan keputusan ---------- */
+const LOG=()=>ls('orna-hub-log',[]);
+function addLog(mod,txt){const L=LOG();L.unshift({t:new Date().toISOString(),mod,txt});lsSet('orna-hub-log',L.slice(0,300));}
+function logBox(mod){
+  const L=LOG().filter(x=>!mod||x.mod===mod).slice(0,mod?8:12);
+  return `<div class="card"><h3>📝 Catatan keputusan${mod?'':' terbaru'}</h3>
+  ${mod?`<div style="display:flex;gap:8px"><input id="lg-${mod}" placeholder="Mis. naikkan harga 1.000 Robux jadi Rp 115rb"><button data-log="${mod}">Simpan</button></div>`:''}
+  <div class="log" style="margin-top:8px">${L.length?L.map(x=>`<div><span class="muted small">${new Date(x.t).toLocaleString('id-ID',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})}${mod?'':' · '+esc((MODS.find(m=>m.id===x.mod)||{}).name||x.mod)}</span><br>${esc(x.txt)}</div>`).join(''):'<span class="muted">Belum ada catatan.</span>'}</div></div>`;
+}
+
+/* ---------- Render ---------- */
+const openBtn=m=>`<a class="btn pri" href="${m.url}" target="_blank" rel="noopener">↗ Buka Dashboard</a>`;
+const repoBtns=m=>m.repos.map(r=>`<a class="btn" href="https://github.com/${OWNER}/${r}" target="_blank" rel="noopener">GitHub: ${r}</a>`).join('');
+function bars(days,unit){
+  const mx=Math.max(1,...days.map(d=>d.v));
+  return `<div class="bars">${days.map(d=>`<div class="${d.t===TODAY()?'today':''}" style="height:${d.v/mx*100}%" title="${d.t}: ${fmt(d.v)} ${unit}"></div>`).join('')}</div>
+  <div class="bl">${days.map((d,i)=>`<span>${i%2?'':d.t.slice(8)}</span>`).join('')}</div>`;
+}
+function ghCard(m){
+  return m.repos.map(r=>{const s=repoStat(r);
+    return `<div class="card"><h3>⚙ Aktivitas GitHub · ${esc(r)}</h3>
+    ${s.g.err?`<div class="muted small" style="margin-bottom:6px">⚠ ${esc(s.g.err)}</div>`:''}
+    ${s.wf.length?`<div class="tw"><table><tr><th>Workflow</th><th>Status terakhir</th><th>Waktu</th></tr>${s.wf.map(w=>{const c=w.st!=='completed'?['p-run','berjalan']:w.cc==='success'?['p-ok','sukses']:w.cc==='cancelled'||w.cc==='skipped'?['','dibatalkan']:['p-bad','gagal'];return `<tr><td><a href="${w.url}" target="_blank" rel="noopener">${esc(w.name)}</a></td><td><span class="pill ${c[0]}">${c[1]}</span></td><td class="muted">${ago(w.at)}</td></tr>`}).join('')}</table></div>`:'<div class="muted small">Tidak ada workflow Actions.</div>'}
+    <div style="margin-top:10px">${s.g.commits.map(c=>`<div class="commit"><a href="${c.url}" target="_blank" rel="noopener">${c.sha}</a> ${esc(c.msg)} <span class="muted">· ${ago(c.date)}</span></div>`).join('')||'<span class="muted small">Commit belum terbaca.</span>'}</div></div>`}).join('');
+}
+function decList(L){
+  if(!L.length) return '<div class="muted">Tidak ada yang perlu diputuskan sekarang 👍</div>';
+  return L.map(d=>{const m=MODS.find(x=>x.id===d.mod)||{};return `<div class="dec"><span class="ic" style="background:${LC[d.lvl]}"></span><div class="b"><div class="m">${m.ic||''} ${esc(m.name||'')}</div>${esc(d.txt)}</div>
+    ${d.act?`<a class="btn" href="${d.act}" target="_blank" rel="noopener">Log</a>`:''}<button data-go="${d.mod}">Lihat</button></div>`}).join('');
+}
+function homeHtml(){
+  const k=salesKpi(),u=ugcKpi(),D=decisions();
+  const nR=D.filter(d=>d.lvl===2).length,nY=D.filter(d=>d.lvl===1).length;
+  return `<div class="ph"><h2>Ringkasan ORNA</h2><span class="sp"></span><span class="muted small">${nR} mendesak · ${nY} perlu dicek</span></div>
+  <div class="grid k4">
+    <div class="card kpi"><div class="l">Robux terjual 7 hari</div><div class="v">${k?fmt(k.w.rb):'–'}</div><div class="d">${k?delta(k.w.rb,k.pw.rb):''}</div></div>
+    <div class="card kpi"><div class="l">Pendapatan Robux 7 hari</div><div class="v">${k?rp(k.w.rp):'–'}</div><div class="d">${k?delta(k.w.rp,k.pw.rp):''}</div></div>
+    <div class="card kpi"><div class="l">Revenue UGC 7 hari (Robux)</div><div class="v">${u?fmt(u.w.rev):'–'}</div><div class="d">${u?delta(u.w.rev,u.pw.rev):''}</div></div>
+    <div class="card kpi"><div class="l">Stok Robux · akun siap</div><div class="v" style="color:${k&&k.stok<CFG.min?'var(--red)':'inherit'}">${k?fmt(k.stok):'–'}</div><div class="d muted">${k?k.siap+' dari '+k.nAcc+' akun siap pakai':''}</div></div>
+  </div>
+  <div class="grid k2" style="margin-top:12px">
+    <div class="card"><h3>🧭 Keputusan hari ini</h3>${decList(D)}</div>
+    <div>${logBox()}</div>
+  </div>
+  <h3 class="muted" style="margin:18px 0 10px;font-size:13px;text-transform:uppercase;letter-spacing:.6px">Semua dashboard</h3>
+  <div class="mods">${MODS.map(m=>{const h=modHealth(m),s=repoStat(m.repos[0]);return `<div class="mod"><div class="t"><span class="dot" style="background:${LC[h.lvl]}"></span>${m.ic} ${esc(m.name)}</div>
+    <div class="muted small">${esc(m.desc)}</div><div class="small">${h.why.length?esc(h.why.join(' · ')):'<span class="muted">Sehat</span>'}${s.last?` <span class="muted">· update ${ago(s.last.date)}</span>`:''}</div>
+    <div class="row"><a class="btn pri" href="${m.url}" target="_blank" rel="noopener">↗ Buka</a><button data-go="${m.id}">Laporan</button></div></div>`}).join('')}</div>`;
+}
+function salesHtml(m){
+  const k=salesKpi();
+  const body=!k?`<div class="empty">${esc(S.salesErr)}</div>`:`
+  <div class="grid k4">
+    <div class="card kpi"><div class="l">Hari ini</div><div class="v">${fmt(k.today.rb)}</div><div class="d muted">${k.today.n} pesanan · ${rp(k.today.rp)}</div></div>
+    <div class="card kpi"><div class="l">7 hari</div><div class="v">${fmt(k.w.rb)}</div><div class="d">${delta(k.w.rb,k.pw.rb)}</div></div>
+    <div class="card kpi"><div class="l">30 hari</div><div class="v">${fmt(k.m.rb)}</div><div class="d muted">${rp(k.m.rp)} · ${k.m.n} pesanan</div></div>
+    <div class="card kpi"><div class="l">Harga rata-rata / 1.000 Robux</div><div class="v">${rp(k.rateW*1000)}</div><div class="d muted">30 hari: ${rp(k.rateM*1000)}</div></div>
+    <div class="card kpi"><div class="l">Stok Robux (saldo akun)</div><div class="v" style="color:${k.stok<CFG.min?'var(--red)':'inherit'}">${fmt(k.stok)}</div><div class="d muted">batas peringatan ${fmt(CFG.min)}</div></div>
+    <div class="card kpi"><div class="l">Sisa limit tercatat</div><div class="v">${fmt(k.sisa)}</div><div class="d muted">${k.siap} siap · ${k.habis} limit habis · ${k.nAcc} akun</div></div>
+    <div class="card kpi"><div class="l">Payout 30 hari</div><div class="v">${fmt(k.po)}</div><div class="d muted">Robux</div></div>
+    <div class="card kpi"><div class="l">Saldo grup (Community Funds)</div><div class="v">${k.snap?fmt(k.snap.funds):'–'}</div><div class="d muted">${k.snap?'pending '+fmt(k.snap.pending)+' · '+esc(k.snap.tanggal):''}</div></div>
+  </div>
+  <div class="grid k2" style="margin-top:12px">
+    <div class="card"><h3>Robux terjual 14 hari</h3>${bars(k.days,'Robux')}</div>
+    <div class="card"><h3>Per platform · 30 hari</h3><div class="tw"><table><tr><th>Platform</th><th class="r">Pesanan</th><th class="r">Robux</th><th class="r">Pendapatan</th><th class="r">/1.000</th></tr>
+    ${Object.entries(k.bySrc).sort((a,b)=>b[1].rp-a[1].rp).map(([s,o])=>`<tr><td>${esc(s)}</td><td class="r">${fmt(o.n)}</td><td class="r">${fmt(o.rb)}</td><td class="r">${rp(o.rp)}</td><td class="r">${o.rb?rp(o.rp/o.rb*1000):'-'}</td></tr>`).join('')||'<tr><td colspan="5" class="muted">Belum ada penjualan 30 hari.</td></tr>'}</table></div></div>
+  </div>
+  <p class="muted small">Sumber: ${esc(S.salesSrc)}${k.lastT?' · penjualan terakhir '+esc(k.lastT):''}. Angka limit pasti (aturan 32 hari & 15 hari join) tetap cek di dashboard Sales.</p>`;
+  return body;
+}
+function ugcHtml(){
+  const u=ugcKpi();
+  if(!u) return `<div class="empty">${esc(S.ugcErr)}</div>`;
+  return `<div class="grid k4">
+    <div class="card kpi"><div class="l">Hari ini</div><div class="v">${fmt(u.today.rev)}</div><div class="d muted">${fmt(u.today.n)} pcs · Robux</div></div>
+    <div class="card kpi"><div class="l">7 hari (Robux)</div><div class="v">${fmt(u.w.rev)}</div><div class="d">${delta(u.w.rev,u.pw.rev)}</div></div>
+    <div class="card kpi"><div class="l">Pcs terjual 7 hari</div><div class="v">${fmt(u.w.n)}</div><div class="d">${delta(u.w.n,u.pw.n)}</div></div>
+    <div class="card kpi"><div class="l">30 hari (Robux)</div><div class="v">${fmt(u.m.rev)}</div><div class="d muted">${fmt(u.m.n)} pcs</div></div>
+  </div>
+  <div class="grid k2" style="margin-top:12px">
+    <div class="card"><h3>Revenue 14 hari (Robux)</h3>${bars(u.days,'Robux')}</div>
+    <div class="card"><h3>Produk teratas · 7 hari</h3><div class="tw"><table><tr><th>Produk</th><th class="r">Pcs</th><th class="r">Robux</th></tr>${u.topL.map(p=>`<tr><td>${esc(p.name)}</td><td class="r">${fmt(p.n)}</td><td class="r">${fmt(p.rev)}</td></tr>`).join('')}</table></div></div>
+    ${u.fin?`<div class="card"><h3>Keuangan bulan ini</h3><div class="grid k4" style="grid-template-columns:repeat(3,1fr)">
+      <div class="kpi"><div class="l">Pemasukan</div><div class="v" style="font-size:17px">${rp(u.fin.inn)}</div></div>
+      <div class="kpi"><div class="l">Pengeluaran</div><div class="v" style="font-size:17px">${rp(u.fin.out)}</div></div>
+      <div class="kpi"><div class="l">Bersih</div><div class="v ${u.fin.net>=0?'up':'down'}" style="font-size:17px">${rp(u.fin.net)}</div></div></div>
+      ${u.fin.cats.length?`<table style="margin-top:8px"><tr><th>Pengeluaran terbesar</th><th class="r">Jumlah</th></tr>${u.fin.cats.map(c=>`<tr><td>${esc(c[0])}</td><td class="r">${rp(c[1])}</td></tr>`).join('')}</table>`:''}</div>`:''}
+  </div>
+  <p class="muted small">Data terakhir: ${esc(u.lastD)} (dari cache dashboard UGC di browser ini).</p>`;
+}
+function modHtml(m){
+  const D=decisions().filter(d=>d.mod===m.id);
+  const extra=m.id==='sales'?salesHtml(m):m.id==='ugc'?ugcHtml():'';
+  return `<div class="ph"><h2>${m.ic} ${esc(m.name)}</h2><span class="sp"></span>${openBtn(m)}</div>
+  <p class="muted" style="margin:-6px 0 14px">${esc(m.desc)}</p>
+  ${extra}
+  <div class="grid k2" style="margin-top:12px">
+    <div class="card"><h3>🧭 Perlu diputuskan</h3>${decList(D)}</div>
+    ${logBox(m.id)}
+  </div>
+  <div class="grid k2" style="margin-top:12px">${ghCard(m)}</div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">${openBtn(m)}${repoBtns(m)}</div>`;
+}
+function render(){
+  const tabs=[{id:'home',name:'Ringkasan',ic:'🏠'},...MODS];
+  $('#nav').innerHTML=tabs.map(t=>{const h=t.id==='home'?null:modHealth(t);return `<button data-go="${t.id}" class="${TAB===t.id?'on':''}">${h?`<span class="dot" style="background:${LC[h.lvl]}"></span>`:''}${t.ic} ${esc(t.name)}</button>`}).join('');
+  const m=MODS.find(x=>x.id===TAB);
+  $('#main').innerHTML=`<section class="panel on">${m?modHtml(m):homeHtml()}</section>`;
+}
+document.addEventListener('click',e=>{
+  const g=e.target.closest('[data-go]'); if(g){TAB=g.dataset.go;lsSet('orna-hub-tab',TAB);render();window.scrollTo(0,0);return}
+  const l=e.target.closest('[data-log]'); if(l){const i=$('#lg-'+l.dataset.log);if(i&&i.value.trim()){addLog(l.dataset.log,i.value.trim());render();}}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id&&e.target.id.startsWith('lg-')){const b=document.querySelector(`[data-log="${e.target.id.slice(3)}"]`);b&&b.click();}});
+
+/* ---------- Pengaturan ---------- */
+$('#btnSet').onclick=()=>{$('#sTok').value=tok();$('#sMin').value=CFG.min;$('#sIdle').value=CFG.idle;$('#modal').classList.add('on')};
+$('#sCancel').onclick=()=>$('#modal').classList.remove('on');
+$('#sSave').onclick=()=>{const t=$('#sTok').value.trim();try{t?localStorage.setItem('gh_token',t):localStorage.removeItem('gh_token')}catch(e){}
+  CFG.min=+$('#sMin').value||0;CFG.idle=+$('#sIdle').value||21;lsSet('orna-hub-cfg',{min:CFG.min,idle:CFG.idle});$('#modal').classList.remove('on');refresh(true)};
+$('#btnRefresh').onclick=()=>refresh(true);
+
+async function refresh(force){
+  $('#stamp').textContent='memuat…';
+  const repos=[...new Set(MODS.flatMap(m=>m.repos))];
+  await Promise.all([loadSales(),loadUgc(),...repos.map(r=>loadRepo(r,force))]);
+  render();
+  $('#stamp').textContent='diperbarui '+new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'})+(tok()?'':' · tanpa token GitHub');
+}
+render(); refresh(false);
+setInterval(()=>{if(!document.hidden)refresh(false)},5*60e3);
+})();
+</script>
+</body>
+</html>
