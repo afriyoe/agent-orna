@@ -6,84 +6,129 @@
 <title>ORNA Hub — Reporting & Keputusan</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/lz-string/1.5.0/lz-string.min.js"></script>
 <style>
-:root{--bg:#0f0f10;--card:#18181a;--card2:#1f1f22;--line:#2c2c30;--tx:#ececee;--mut:#9a9aa2;--acc:#c7b8ff;--green:#4ade80;--yel:#fbbf24;--red:#f87171;--blue:#7cc4ff}
+:root{--bg:#0c0c0e;--card:#151518;--card2:#1c1c20;--line:#26262b;--tx:#f2f2f4;--tx2:#c9c9cf;--mut:#8a8a93;--acc:#c7b8ff;--green:#4ade80;--yel:#fbbf24;--red:#f87171;--blue:#7cc4ff}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
-header{position:sticky;top:0;z-index:5;background:rgba(15,15,16,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
-.top{display:flex;align-items:center;gap:10px;padding:12px 16px;flex-wrap:wrap}
-.top h1{font-size:17px;margin:0;letter-spacing:.3px}
+body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--acc)}
+header{position:sticky;top:0;z-index:5;background:rgba(12,12,14,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top{display:flex;align-items:center;gap:8px;padding:10px 16px;max-width:1180px;margin:0 auto}
+.top h1{font-size:16px;margin:0;font-weight:700}
 .top h1 b{color:var(--acc)}
 .top .sp{flex:1}
-.muted{color:var(--mut)}
-.small{font-size:12px}
-button,.btn{background:var(--card2);color:var(--tx);border:1px solid var(--line);border-radius:9px;padding:7px 12px;font:inherit;font-size:13px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
-button:hover,.btn:hover{border-color:#4a4a52}
-.btn.pri{background:var(--acc);color:#111;border-color:var(--acc);font-weight:600}
-nav{display:flex;gap:4px;overflow-x:auto;padding:0 12px 10px;scrollbar-width:none}
+.muted{color:var(--mut)}.small{font-size:12px}
+button,.btn{background:var(--card2);color:var(--tx2);border:1px solid var(--line);border-radius:8px;padding:6px 11px;font:inherit;font-size:12.5px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+button:hover,.btn:hover{border-color:#44444c;color:var(--tx)}
+.btn.pri{background:var(--acc);color:#141018;border-color:var(--acc);font-weight:650}
+.btn.big{padding:9px 16px;font-size:14px;border-radius:10px}
+.ib{padding:6px 9px}
+nav{display:flex;gap:4px;overflow-x:auto;padding:0 16px 10px;scrollbar-width:none;max-width:1180px;margin:0 auto}
 nav::-webkit-scrollbar{display:none}
-nav button{border-radius:999px;padding:6px 12px;background:transparent}
-nav button.on{background:var(--tx);color:#111;border-color:var(--tx);font-weight:600}
-nav .dot{width:7px;height:7px;border-radius:50%;display:inline-block;background:#555}
-main{max-width:1180px;margin:0 auto;padding:16px}
-.panel{display:none}.panel.on{display:block}
-.ph{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
-.ph h2{margin:0;font-size:20px}
-.ph .sp{flex:1}
+nav button{border-radius:999px;padding:5px 11px;background:transparent;font-size:12.5px}
+nav button.on{background:var(--tx);color:#111;border-color:var(--tx);font-weight:650}
+.dot{width:7px;height:7px;border-radius:50%;display:inline-block;background:#555;flex:none}
+main{max-width:1180px;margin:0 auto;padding:18px 16px 60px}
+.sec{margin-top:26px}
+.sh{font-size:11.5px;text-transform:uppercase;letter-spacing:.8px;color:var(--mut);font-weight:650;margin:0 0 10px;display:flex;align-items:center;gap:8px}
+.sh .sp{flex:1}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
 .grid{display:grid;gap:12px}
-.k4{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
 .k2{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
-.card h3{margin:0 0 10px;font-size:13px;text-transform:uppercase;letter-spacing:.6px;color:var(--mut);font-weight:600}
-.kpi .v{font-size:24px;font-weight:700;margin-top:2px}
-.kpi .l{color:var(--mut);font-size:12px}
-.kpi .d{font-size:12px;margin-top:3px}
+/* status hero */
+.hero{border-radius:16px;padding:16px 18px;display:flex;align-items:center;gap:14px;border:1px solid}
+.hero .n{font-size:34px;font-weight:800;line-height:1}
+.hero .t{font-size:16px;font-weight:650}
+.hero.red{background:linear-gradient(135deg,rgba(248,113,113,.16),rgba(248,113,113,.04));border-color:rgba(248,113,113,.45)}
+.hero.red .n{color:var(--red)}
+.hero.ok{background:linear-gradient(135deg,rgba(74,222,128,.13),rgba(74,222,128,.03));border-color:rgba(74,222,128,.35)}
+.hero.ok .n{color:var(--green)}
+/* urgent cards */
+.urg{display:grid;gap:10px;margin-top:12px}
+.u{background:var(--card);border:1px solid rgba(248,113,113,.35);border-left:4px solid var(--red);border-radius:12px;padding:12px 14px;display:flex;gap:12px;align-items:center}
+.u .b{flex:1;min-width:0}
+.u .m{font-size:11.5px;color:var(--red);font-weight:650;text-transform:uppercase;letter-spacing:.5px}
+.u .x{font-size:15px;font-weight:600;margin-top:2px}
+/* minor list */
+.minor{font-size:13px}
+.minor .r{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line);color:var(--tx2)}
+.minor .r:last-child{border-bottom:0}
+.minor .r .dot{margin-top:7px}
+.minor .r .b{flex:1}
+.minor .r .m{color:var(--mut);font-size:11.5px}
+.minor .r button{font-size:11.5px;padding:3px 8px}
+.good{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.good span{background:rgba(74,222,128,.1);color:var(--green);border-radius:999px;padding:4px 10px;font-size:12px}
+details.fold>summary{cursor:pointer;list-style:none;font-size:12.5px;color:var(--tx2);padding:10px 14px;background:var(--card);border:1px solid var(--line);border-radius:12px;display:flex;align-items:center;gap:8px}
+details.fold>summary::-webkit-details-marker{display:none}
+details.fold>summary:after{content:'▾';margin-left:auto;color:var(--mut)}
+details.fold[open]>summary{border-radius:12px 12px 0 0}
+details.fold>.in{background:var(--card);border:1px solid var(--line);border-top:0;border-radius:0 0 12px 12px;padding:4px 14px 10px}
+/* KPI */
+.kh{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.kb{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+.kb .l{font-size:12.5px;color:var(--mut)}
+.kb .v{font-size:30px;font-weight:800;letter-spacing:-.5px;margin:4px 0 2px;line-height:1.15}
+.kb .d{font-size:12.5px}
+.kb.alert{border-color:rgba(248,113,113,.5);background:linear-gradient(180deg,rgba(248,113,113,.10),var(--card))}
+.kb.alert .v{color:var(--red)}
+.ks{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-top:10px}
+.ks>div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+.ks .l{font-size:11px;color:var(--mut)}
+.ks .v{font-size:15px;font-weight:650}
+.ks .v small{font-size:11px;color:var(--mut);font-weight:400}
 .up{color:var(--green)}.down{color:var(--red)}
-table{width:100%;border-collapse:collapse;font-size:13px}
+/* table */
+table{width:100%;border-collapse:collapse;font-size:12.5px}
 th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
-th{color:var(--mut);font-weight:600;font-size:12px}
-td.r,th.r{text-align:right}
+tr:last-child td{border-bottom:0}
+th{color:var(--mut);font-weight:600;font-size:11.5px}
+td.r,th.r{text-align:right;font-variant-numeric:tabular-nums}
 .tw{overflow-x:auto}
-.pill{display:inline-block;padding:1px 8px;border-radius:999px;font-size:11.5px;font-weight:600;background:#2a2a2e}
+.pill{display:inline-block;padding:1px 8px;border-radius:999px;font-size:11px;font-weight:600;background:#2a2a2e}
 .p-ok{background:rgba(74,222,128,.15);color:var(--green)}
 .p-bad{background:rgba(248,113,113,.15);color:var(--red)}
 .p-run{background:rgba(124,196,255,.15);color:var(--blue)}
-.p-warn{background:rgba(251,191,36,.15);color:var(--yel)}
-.dec{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}
-.dec:last-child{border-bottom:0}
-.dec .ic{width:10px;height:10px;border-radius:50%;margin-top:5px;flex:none}
-.dec .m{font-size:11.5px;color:var(--mut)}
-.dec .b{flex:1}
-.dec button{font-size:12px;padding:4px 9px}
-.mods{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
-.mod{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:6px}
-.mod .t{display:flex;align-items:center;gap:8px;font-weight:600}
-.mod .row{display:flex;gap:6px;margin-top:auto;padding-top:6px}
-.bars{display:flex;align-items:flex-end;gap:3px;height:90px;margin-top:6px}
-.bars div{flex:1;background:var(--acc);border-radius:3px 3px 0 0;min-height:2px;position:relative}
-.bars div.today{background:var(--blue)}
-.bl{display:flex;gap:3px;font-size:10px;color:var(--mut)}
+/* module list */
+.mods{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.mod{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:flex;align-items:center;gap:10px}
+.mod.bad{border-color:rgba(248,113,113,.45)}
+.mod .ic{font-size:20px}
+.mod .b{flex:1;min-width:0;cursor:pointer}
+.mod .t{font-weight:650;font-size:13.5px}
+.mod .s{font-size:11.5px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mod .s.bad{color:var(--red)}.mod .s.warn{color:var(--yel)}
+/* module header */
+.mh{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.mh .ic{font-size:30px}
+.mh h2{margin:0;font-size:22px}
+.mh .sp{flex:1}
+.bars{display:flex;align-items:flex-end;gap:3px;height:110px;margin-top:4px}
+.bars div{flex:1;background:rgba(199,184,255,.55);border-radius:4px 4px 0 0;min-height:2px}
+.bars div.today{background:var(--acc)}
+.bl{display:flex;gap:3px;font-size:10px;color:var(--mut);margin-top:4px}
 .bl span{flex:1;text-align:center}
-.empty{padding:14px;border:1px dashed var(--line);border-radius:10px;color:var(--mut);font-size:13px}
-textarea,input{width:100%;background:var(--card2);color:var(--tx);border:1px solid var(--line);border-radius:9px;padding:8px;font:inherit}
-.log{font-size:13px}
+.empty{padding:14px;border:1px dashed var(--line);border-radius:12px;color:var(--mut);font-size:13px}
+textarea,input{width:100%;background:var(--card2);color:var(--tx);border:1px solid var(--line);border-radius:8px;padding:7px 9px;font:inherit;font-size:13px}
+.log{font-size:12.5px;color:var(--tx2)}
 .log div{padding:6px 0;border-bottom:1px solid var(--line)}
+.log div:last-child{border-bottom:0}
+.commit{font-size:12px;padding:4px 0;border-bottom:1px solid var(--line);color:var(--tx2)}
+.commit:last-child{border-bottom:0}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;z-index:20;padding:16px}
 .modal.on{display:flex}
 .modal .box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;max-width:460px;width:100%}
 .modal label{display:block;margin:10px 0 4px;font-size:12.5px;color:var(--mut)}
-a{color:var(--acc)}
-.commit{font-size:12.5px;padding:5px 0;border-bottom:1px solid var(--line)}
-.commit:last-child{border-bottom:0}
+.foot{display:flex;gap:8px;flex-wrap:wrap;margin-top:22px}
+@media(max-width:600px){#stamp{display:none}.ks{grid-template-columns:1fr 1fr}.mods{gap:6px}.mod{padding:8px 10px}.kb .v{font-size:25px}.hero .n{font-size:28px}.top h1 span{display:none}}
 </style>
 </head>
 <body>
 <header>
   <div class="top">
-    <h1>✦ <b>ORNA</b> Hub</h1>
-    <span class="muted small" id="stamp">memuat…</span>
+    <h1>✦ <b>ORNA</b> Hub <span class="muted small" style="font-weight:400">· reporting & keputusan</span></h1>
     <span class="sp"></span>
-    <button id="btnRefresh">↻ Refresh</button>
-    <button id="btnSet">⚙ Pengaturan</button>
+    <span class="muted small" id="stamp">memuat…</span>
+    <button id="btnRefresh" class="ib" title="Refresh">↻</button>
+    <button id="btnSet" class="ib" title="Pengaturan">⚙</button>
   </div>
   <nav id="nav"></nav>
 </header>
@@ -166,9 +211,9 @@ function repoStat(repo){
   return {g,last,idleD,wf,failed,running,fail24};
 }
 function modHealth(m){
-  let lvl=0; const why=[];
-  for(const r of m.repos){const s=repoStat(r); if(s.g.err&&!s.last) continue; if(s.failed.length){lvl=2;why.push(s.failed.length+' workflow gagal')} else if(s.idleD!=null&&s.idleD>CFG.idle&&m.repos.length===1){lvl=Math.max(lvl,1);why.push('diam '+Math.round(s.idleD)+' hari')}}
-  if(m.id==='sales'&&S.sales){const k=salesKpi(); if(k&&k.stok<CFG.min){lvl=2;why.push('stok Robux rendah')}}
+  const D=decisions().filter(d=>d.mod===m.id&&d.lvl>0);
+  const lvl=D.reduce((a,d)=>Math.max(a,d.lvl),0);
+  const why=D.filter(d=>d.lvl===lvl).map(d=>d.txt.split(/[.—(]/)[0].trim());
   return {lvl,why};
 }
 const LC=['var(--green)','var(--yel)','var(--red)'];
@@ -270,111 +315,108 @@ function decisions(){
 /* ---------- Catatan keputusan ---------- */
 const LOG=()=>ls('orna-hub-log',[]);
 function addLog(mod,txt){const L=LOG();L.unshift({t:new Date().toISOString(),mod,txt});lsSet('orna-hub-log',L.slice(0,300));}
+const fT=t=>new Date(t).toLocaleString('id-ID',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'});
 function logBox(mod){
-  const L=LOG().filter(x=>!mod||x.mod===mod).slice(0,mod?8:12);
-  return `<div class="card"><h3>📝 Catatan keputusan${mod?'':' terbaru'}</h3>
-  ${mod?`<div style="display:flex;gap:8px"><input id="lg-${mod}" placeholder="Mis. naikkan harga 1.000 Robux jadi Rp 115rb"><button data-log="${mod}">Simpan</button></div>`:''}
-  <div class="log" style="margin-top:8px">${L.length?L.map(x=>`<div><span class="muted small">${new Date(x.t).toLocaleString('id-ID',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})}${mod?'':' · '+esc((MODS.find(m=>m.id===x.mod)||{}).name||x.mod)}</span><br>${esc(x.txt)}</div>`).join(''):'<span class="muted">Belum ada catatan.</span>'}</div></div>`;
+  const L=LOG().filter(x=>!mod||x.mod===mod).slice(0,mod?8:10);
+  return `<details class="fold"><summary>📝 Catatan keputusan <span class="muted">(${L.length})</span></summary><div class="in">
+  ${mod?`<div style="display:flex;gap:8px;margin-top:8px"><input id="lg-${mod}" placeholder="Tulis keputusan, mis. naikkan harga 1.000 Robux jadi Rp 115rb"><button data-log="${mod}">Simpan</button></div>`:''}
+  <div class="log" style="margin-top:6px">${L.length?L.map(x=>`<div><span class="muted small">${fT(x.t)}${mod?'':' · '+esc((MODS.find(m=>m.id===x.mod)||{}).name||x.mod)}</span><br>${esc(x.txt)}</div>`).join(''):'<div class="muted">Belum ada catatan.</div>'}</div></div></details>`;
 }
 
 /* ---------- Render ---------- */
-const openBtn=m=>`<a class="btn pri" href="${m.url}" target="_blank" rel="noopener">↗ Buka Dashboard</a>`;
-const repoBtns=m=>m.repos.map(r=>`<a class="btn" href="https://github.com/${OWNER}/${r}" target="_blank" rel="noopener">GitHub: ${r}</a>`).join('');
+const openBtn=(m,big)=>`<a class="btn pri${big?' big':''}" href="${m.url}" target="_blank" rel="noopener">↗ Buka Dashboard</a>`;
+const repoBtns=m=>m.repos.map(r=>`<a class="btn" href="https://github.com/${OWNER}/${r}" target="_blank" rel="noopener">GitHub · ${r}</a>`).join('');
+const kb=(l,v,d,alert)=>`<div class="kb${alert?' alert':''}"><div class="l">${l}</div><div class="v">${v}</div><div class="d">${d||''}</div></div>`;
+const ks=items=>`<div class="ks">${items.map(([l,v,s])=>`<div><div class="l">${l}</div><div class="v">${v}${s?` <small>${s}</small>`:''}</div></div>`).join('')}</div>`;
 function bars(days,unit){
   const mx=Math.max(1,...days.map(d=>d.v));
   return `<div class="bars">${days.map(d=>`<div class="${d.t===TODAY()?'today':''}" style="height:${d.v/mx*100}%" title="${d.t}: ${fmt(d.v)} ${unit}"></div>`).join('')}</div>
   <div class="bl">${days.map((d,i)=>`<span>${i%2?'':d.t.slice(8)}</span>`).join('')}</div>`;
 }
+function manPending(){const kq=ls('ornakuy-kirim-q',[]);return Array.isArray(kq)?kq.filter(x=>!x.test&&((x.status==='tidak_ketemu'&&(!x.auto||(+x.nkTries||0)>=3))||x.status==='tim')):[]}
 function ghCard(m){
-  return m.repos.map(r=>{const s=repoStat(r);
-    return `<div class="card"><h3>⚙ Aktivitas GitHub · ${esc(r)}</h3>
-    ${s.g.err?`<div class="muted small" style="margin-bottom:6px">⚠ ${esc(s.g.err)}</div>`:''}
-    ${s.wf.length?`<div class="tw"><table><tr><th>Workflow</th><th>Status terakhir</th><th>Waktu</th></tr>${s.wf.map(w=>{const c=w.st!=='completed'?['p-run','berjalan']:w.cc==='success'?['p-ok','sukses']:w.cc==='cancelled'||w.cc==='skipped'?['','dibatalkan']:['p-bad','gagal'];return `<tr><td><a href="${w.url}" target="_blank" rel="noopener">${esc(w.name)}</a></td><td><span class="pill ${c[0]}">${c[1]}</span></td><td class="muted">${ago(w.at)}</td></tr>`}).join('')}</table></div>`:'<div class="muted small">Tidak ada workflow Actions.</div>'}
-    <div style="margin-top:10px">${s.g.commits.map(c=>`<div class="commit"><a href="${c.url}" target="_blank" rel="noopener">${c.sha}</a> ${esc(c.msg)} <span class="muted">· ${ago(c.date)}</span></div>`).join('')||'<span class="muted small">Commit belum terbaca.</span>'}</div></div>`}).join('');
+  return m.repos.map(r=>{const s=repoStat(r),bad=s.failed.length;
+    return `<details class="fold"${bad?' open':''}><summary><span class="dot" style="background:${bad?'var(--red)':s.running.length?'var(--blue)':'var(--green)'}"></span>GitHub · ${esc(r)} <span class="muted">${bad?bad+' workflow gagal':s.last?'update '+ago(s.last.date):''}</span></summary><div class="in">
+    ${s.g.err?`<div class="muted small" style="margin:8px 0">⚠ ${esc(s.g.err)}</div>`:''}
+    ${s.wf.length?`<div class="tw"><table><tr><th>Workflow</th><th>Status</th><th>Waktu</th></tr>${s.wf.map(w=>{const c=w.st!=='completed'?['p-run','berjalan']:w.cc==='success'?['p-ok','sukses']:w.cc==='cancelled'||w.cc==='skipped'?['','dibatalkan']:['p-bad','gagal'];return `<tr><td><a href="${w.url}" target="_blank" rel="noopener">${esc(w.name)}</a></td><td><span class="pill ${c[0]}">${c[1]}</span></td><td class="muted">${ago(w.at)}</td></tr>`}).join('')}</table></div>`:'<div class="muted small" style="margin:8px 0">Tidak ada workflow Actions.</div>'}
+    <div style="margin-top:6px">${s.g.commits.map(c=>`<div class="commit"><a href="${c.url}" target="_blank" rel="noopener">${c.sha}</a> ${esc(c.msg)} <span class="muted">· ${ago(c.date)}</span></div>`).join('')||'<span class="muted small">Commit belum terbaca.</span>'}</div></div></details>`}).join('');
 }
-function decList(L){
-  if(!L.length) return '<div class="muted">Tidak ada yang perlu diputuskan sekarang 👍</div>';
-  return L.map(d=>{const m=MODS.find(x=>x.id===d.mod)||{};return `<div class="dec"><span class="ic" style="background:${LC[d.lvl]}"></span><div class="b"><div class="m">${m.ic||''} ${esc(m.name||'')}</div>${esc(d.txt)}</div>
-    ${d.act?`<a class="btn" href="${d.act}" target="_blank" rel="noopener">Log</a>`:''}<button data-go="${d.mod}">Lihat</button></div>`}).join('');
+function decBlock(D,showMod){
+  const R=D.filter(d=>d.lvl===2),Y=D.filter(d=>d.lvl===1),G=D.filter(d=>d.lvl===0);
+  const mn=d=>{const m=MODS.find(x=>x.id===d.mod)||{};return (m.ic||'')+' '+(m.name||'')};
+  let h='';
+  if(R.length) h+=`<div class="urg">${R.map(d=>`<div class="u"><div class="b">${showMod?`<div class="m">${esc(mn(d))}</div>`:''}<div class="x">${esc(d.txt)}</div></div>
+    ${d.act?`<a class="btn" href="${d.act}" target="_blank" rel="noopener">Log</a>`:''}${showMod?`<button data-go="${d.mod}">Lihat →</button>`:''}</div>`).join('')}</div>`;
+  if(Y.length) h+=`<details class="fold" style="margin-top:12px"${R.length?'':' open'}><summary><span class="dot" style="background:var(--yel)"></span>${Y.length} hal perlu dicek <span class="muted">(tidak mendesak)</span></summary><div class="in minor">${Y.map(d=>`<div class="r"><span class="dot" style="background:var(--yel)"></span><div class="b">${showMod?`<div class="m">${esc(mn(d))}</div>`:''}${esc(d.txt)}</div>${showMod?`<button data-go="${d.mod}">Lihat</button>`:''}</div>`).join('')}</div></details>`;
+  if(G.length) h+=`<div class="good">${G.map(d=>`<span>✓ ${esc(d.txt)}</span>`).join('')}</div>`;
+  return h;
 }
 function homeHtml(){
-  const k=salesKpi(),u=ugcKpi(),D=decisions();
-  const nR=D.filter(d=>d.lvl===2).length,nY=D.filter(d=>d.lvl===1).length;
-  return `<div class="ph"><h2>Ringkasan ORNA</h2><span class="sp"></span><span class="muted small">${nR} mendesak · ${nY} perlu dicek</span></div>
-  <div class="grid k4">
-    <div class="card kpi"><div class="l">Robux terjual 7 hari</div><div class="v">${k?fmt(k.w.rb):'–'}</div><div class="d">${k?delta(k.w.rb,k.pw.rb):''}</div></div>
-    <div class="card kpi"><div class="l">Pendapatan Robux 7 hari</div><div class="v">${k?rp(k.w.rp):'–'}</div><div class="d">${k?delta(k.w.rp,k.pw.rp):''}</div></div>
-    <div class="card kpi"><div class="l">Revenue UGC 7 hari (Robux)</div><div class="v">${u?fmt(u.w.rev):'–'}</div><div class="d">${u?delta(u.w.rev,u.pw.rev):''}</div></div>
-    <div class="card kpi"><div class="l">Stok Robux · akun siap</div><div class="v" style="color:${k&&k.stok<CFG.min?'var(--red)':'inherit'}">${k?fmt(k.stok):'–'}</div><div class="d muted">${k?k.siap+' dari '+k.nAcc+' akun siap pakai':''}</div></div>
+  const k=salesKpi(),u=ugcKpi(),D=decisions(),man=manPending();
+  const nR=D.filter(d=>d.lvl===2).length;
+  const hero=nR?`<div class="hero red"><div class="n">${nR}</div><div><div class="t">hal mendesak perlu tindakan sekarang</div><div class="muted small">Selesaikan dari atas ke bawah</div></div></div>`
+    :`<div class="hero ok"><div class="n">✓</div><div><div class="t">Semua aman — tidak ada yang mendesak</div><div class="muted small">${D.filter(d=>d.lvl===1).length} hal kecil bisa dicek nanti</div></div></div>`;
+  const nOk=MODS.filter(m=>modHealth(m).lvl===0).length;
+  return `${hero}${decBlock(D,true)}
+  <div class="sec"><div class="sh">Angka utama · 7 hari</div>
+  <div class="kh">
+    ${kb('Pendapatan jual Robux',k?rp(k.w.rp):'–',k?delta(k.w.rp,k.pw.rp):'')}
+    ${kb('Revenue UGC (Robux)',u?fmt(u.w.rev):'–',u?delta(u.w.rev,u.pw.rev):'')}
+    ${kb('Stok Robux sekarang',k?fmt(k.stok):'–',k?`<span class="muted">${k.siap} dari ${k.nAcc} akun siap pakai</span>`:'',k&&k.stok<CFG.min)}
   </div>
-  <div class="grid k2" style="margin-top:12px">
-    <div class="card"><h3>🧭 Keputusan hari ini</h3>${decList(D)}</div>
-    <div>${logBox()}</div>
-  </div>
-  <h3 class="muted" style="margin:18px 0 10px;font-size:13px;text-transform:uppercase;letter-spacing:.6px">Semua dashboard</h3>
-  <div class="mods">${MODS.map(m=>{const h=modHealth(m),s=repoStat(m.repos[0]);return `<div class="mod"><div class="t"><span class="dot" style="background:${LC[h.lvl]}"></span>${m.ic} ${esc(m.name)}</div>
-    <div class="muted small">${esc(m.desc)}</div><div class="small">${h.why.length?esc(h.why.join(' · ')):'<span class="muted">Sehat</span>'}${s.last?` <span class="muted">· update ${ago(s.last.date)}</span>`:''}</div>
-    <div class="row"><a class="btn pri" href="${m.url}" target="_blank" rel="noopener">↗ Buka</a><button data-go="${m.id}">Laporan</button></div></div>`}).join('')}</div>`;
+  ${ks([['Robux terjual 7 hari',k?fmt(k.w.rb):'–'],['Terjual hari ini',k?fmt(k.today.rb):'–',k?k.today.n+' pesanan':''],['Kirim manual menunggu',man.length,man.length?'pesanan':''],['Pcs UGC 7 hari',u?fmt(u.w.n):'–'],['Keuangan bulan ini',u&&u.fin?rp(u.fin.net):'–','bersih']])}</div>
+  <div class="sec"><div class="sh">Semua dashboard <span class="sp"></span><span style="text-transform:none;letter-spacing:0">${nOk}/${MODS.length} sehat</span></div>
+  <div class="mods">${MODS.map(m=>{const h=modHealth(m),s=repoStat(m.repos[0]);const st=h.why.length?h.why.join(' · '):'Sehat'+(s.last?' · update '+ago(s.last.date):'');
+    return `<div class="mod${h.lvl===2?' bad':''}"><span class="ic">${m.ic}</span><div class="b" data-go="${m.id}"><div class="t">${esc(m.name)}</div><div class="s ${h.lvl===2?'bad':h.lvl===1?'warn':''}">${esc(st)}</div></div>
+    <a class="btn pri ib" href="${m.url}" target="_blank" rel="noopener" title="Buka dashboard ${esc(m.name)}">↗</a></div>`}).join('')}</div></div>
+  <div class="sec">${logBox()}</div>`;
 }
-function salesHtml(m){
+function salesHtml(){
   const k=salesKpi();
-  const body=!k?`<div class="empty">${esc(S.salesErr)}</div>`:`
-  <div class="grid k4">
-    <div class="card kpi"><div class="l">Hari ini</div><div class="v">${fmt(k.today.rb)}</div><div class="d muted">${k.today.n} pesanan · ${rp(k.today.rp)}</div></div>
-    <div class="card kpi"><div class="l">7 hari</div><div class="v">${fmt(k.w.rb)}</div><div class="d">${delta(k.w.rb,k.pw.rb)}</div></div>
-    <div class="card kpi"><div class="l">30 hari</div><div class="v">${fmt(k.m.rb)}</div><div class="d muted">${rp(k.m.rp)} · ${k.m.n} pesanan</div></div>
-    <div class="card kpi"><div class="l">Harga rata-rata / 1.000 Robux</div><div class="v">${rp(k.rateW*1000)}</div><div class="d muted">30 hari: ${rp(k.rateM*1000)}</div></div>
-    <div class="card kpi"><div class="l">Stok Robux (saldo akun)</div><div class="v" style="color:${k.stok<CFG.min?'var(--red)':'inherit'}">${fmt(k.stok)}</div><div class="d muted">batas peringatan ${fmt(CFG.min)}</div></div>
-    <div class="card kpi"><div class="l">Sisa limit tercatat</div><div class="v">${fmt(k.sisa)}</div><div class="d muted">${k.siap} siap · ${k.habis} limit habis · ${k.nAcc} akun</div></div>
-    <div class="card kpi"><div class="l">Payout 30 hari</div><div class="v">${fmt(k.po)}</div><div class="d muted">Robux</div></div>
-    <div class="card kpi"><div class="l">Saldo grup (Community Funds)</div><div class="v">${k.snap?fmt(k.snap.funds):'–'}</div><div class="d muted">${k.snap?'pending '+fmt(k.snap.pending)+' · '+esc(k.snap.tanggal):''}</div></div>
+  if(!k) return `<div class="empty">${esc(S.salesErr)}</div>`;
+  return `<div class="kh">
+    ${kb('Stok Robux (saldo akun)',fmt(k.stok),k.stok<CFG.min?`<span class="down">Di bawah batas ${fmt(CFG.min)} — isi stok</span>`:`<span class="muted">${k.siap} dari ${k.nAcc} akun siap pakai</span>`,k.stok<CFG.min)}
+    ${kb('Pendapatan 7 hari',rp(k.w.rp),delta(k.w.rp,k.pw.rp))}
+    ${kb('Robux terjual 7 hari',fmt(k.w.rb),delta(k.w.rb,k.pw.rb))}
   </div>
-  <div class="grid k2" style="margin-top:12px">
-    <div class="card"><h3>Robux terjual 14 hari</h3>${bars(k.days,'Robux')}</div>
-    <div class="card"><h3>Per platform · 30 hari</h3><div class="tw"><table><tr><th>Platform</th><th class="r">Pesanan</th><th class="r">Robux</th><th class="r">Pendapatan</th><th class="r">/1.000</th></tr>
+  ${ks([['Hari ini',fmt(k.today.rb),k.today.n+' pesanan'],['30 hari',fmt(k.m.rb),rp(k.m.rp)],['Harga /1.000 (7 hr)',rp(k.rateW*1000)],['Harga /1.000 (30 hr)',rp(k.rateM*1000)],['Sisa limit tercatat',fmt(k.sisa),k.habis+' akun habis'],['Payout 30 hari',fmt(k.po),'Robux'],['Saldo grup',k.snap?fmt(k.snap.funds):'–',k.snap?'pending '+fmt(k.snap.pending):'']])}
+  <div class="grid k2 sec">
+    <div class="card"><div class="sh">Robux terjual 14 hari</div>${bars(k.days,'Robux')}</div>
+    <div class="card"><div class="sh">Per platform · 30 hari</div><div class="tw"><table><tr><th>Platform</th><th class="r">Pesanan</th><th class="r">Robux</th><th class="r">Pendapatan</th><th class="r">/1.000</th></tr>
     ${Object.entries(k.bySrc).sort((a,b)=>b[1].rp-a[1].rp).map(([s,o])=>`<tr><td>${esc(s)}</td><td class="r">${fmt(o.n)}</td><td class="r">${fmt(o.rb)}</td><td class="r">${rp(o.rp)}</td><td class="r">${o.rb?rp(o.rp/o.rb*1000):'-'}</td></tr>`).join('')||'<tr><td colspan="5" class="muted">Belum ada penjualan 30 hari.</td></tr>'}</table></div></div>
   </div>
-  <p class="muted small">Sumber: ${esc(S.salesSrc)}${k.lastT?' · penjualan terakhir '+esc(k.lastT):''}. Angka limit pasti (aturan 32 hari & 15 hari join) tetap cek di dashboard Sales.</p>`;
-  return body;
+  <p class="muted small">Sumber: ${esc(S.salesSrc)}${k.lastT?' · penjualan terakhir '+esc(k.lastT):''}. Limit pasti (aturan 32 hari & 15 hari join) cek di dashboard Sales.</p>`;
 }
 function ugcHtml(){
   const u=ugcKpi();
   if(!u) return `<div class="empty">${esc(S.ugcErr)}</div>`;
-  return `<div class="grid k4">
-    <div class="card kpi"><div class="l">Hari ini</div><div class="v">${fmt(u.today.rev)}</div><div class="d muted">${fmt(u.today.n)} pcs · Robux</div></div>
-    <div class="card kpi"><div class="l">7 hari (Robux)</div><div class="v">${fmt(u.w.rev)}</div><div class="d">${delta(u.w.rev,u.pw.rev)}</div></div>
-    <div class="card kpi"><div class="l">Pcs terjual 7 hari</div><div class="v">${fmt(u.w.n)}</div><div class="d">${delta(u.w.n,u.pw.n)}</div></div>
-    <div class="card kpi"><div class="l">30 hari (Robux)</div><div class="v">${fmt(u.m.rev)}</div><div class="d muted">${fmt(u.m.n)} pcs</div></div>
+  const f=u.fin;
+  return `<div class="kh">
+    ${kb('Revenue 7 hari (Robux)',fmt(u.w.rev),delta(u.w.rev,u.pw.rev))}
+    ${kb('Pcs terjual 7 hari',fmt(u.w.n),delta(u.w.n,u.pw.n))}
+    ${f?kb('Keuangan bersih bulan ini',rp(f.net),`<span class="muted">masuk ${rp(f.inn)} · keluar ${rp(f.out)}</span>`,f.net<0):''}
   </div>
-  <div class="grid k2" style="margin-top:12px">
-    <div class="card"><h3>Revenue 14 hari (Robux)</h3>${bars(u.days,'Robux')}</div>
-    <div class="card"><h3>Produk teratas · 7 hari</h3><div class="tw"><table><tr><th>Produk</th><th class="r">Pcs</th><th class="r">Robux</th></tr>${u.topL.map(p=>`<tr><td>${esc(p.name)}</td><td class="r">${fmt(p.n)}</td><td class="r">${fmt(p.rev)}</td></tr>`).join('')}</table></div></div>
-    ${u.fin?`<div class="card"><h3>Keuangan bulan ini</h3><div class="grid k4" style="grid-template-columns:repeat(3,1fr)">
-      <div class="kpi"><div class="l">Pemasukan</div><div class="v" style="font-size:17px">${rp(u.fin.inn)}</div></div>
-      <div class="kpi"><div class="l">Pengeluaran</div><div class="v" style="font-size:17px">${rp(u.fin.out)}</div></div>
-      <div class="kpi"><div class="l">Bersih</div><div class="v ${u.fin.net>=0?'up':'down'}" style="font-size:17px">${rp(u.fin.net)}</div></div></div>
-      ${u.fin.cats.length?`<table style="margin-top:8px"><tr><th>Pengeluaran terbesar</th><th class="r">Jumlah</th></tr>${u.fin.cats.map(c=>`<tr><td>${esc(c[0])}</td><td class="r">${rp(c[1])}</td></tr>`).join('')}</table>`:''}</div>`:''}
-  </div>
-  <p class="muted small">Data terakhir: ${esc(u.lastD)} (dari cache dashboard UGC di browser ini).</p>`;
+  ${ks([['Hari ini',fmt(u.today.rev),fmt(u.today.n)+' pcs'],['30 hari',fmt(u.m.rev),fmt(u.m.n)+' pcs'],['Data terakhir',esc(u.lastD)]])}
+  <div class="grid k2 sec">
+    <div class="card"><div class="sh">Revenue 14 hari (Robux)</div>${bars(u.days,'Robux')}</div>
+    <div class="card"><div class="sh">Produk teratas · 7 hari</div><div class="tw"><table><tr><th>Produk</th><th class="r">Pcs</th><th class="r">Robux</th></tr>${u.topL.map(p=>`<tr><td>${esc(p.name)}</td><td class="r">${fmt(p.n)}</td><td class="r">${fmt(p.rev)}</td></tr>`).join('')}</table></div></div>
+    ${f&&f.cats.length?`<div class="card"><div class="sh">Pengeluaran terbesar bulan ini</div><table>${f.cats.map(c=>`<tr><td>${esc(c[0])}</td><td class="r">${rp(c[1])}</td></tr>`).join('')}</table></div>`:''}
+  </div>`;
 }
 function modHtml(m){
-  const D=decisions().filter(d=>d.mod===m.id);
-  const extra=m.id==='sales'?salesHtml(m):m.id==='ugc'?ugcHtml():'';
-  return `<div class="ph"><h2>${m.ic} ${esc(m.name)}</h2><span class="sp"></span>${openBtn(m)}</div>
-  <p class="muted" style="margin:-6px 0 14px">${esc(m.desc)}</p>
-  ${extra}
-  <div class="grid k2" style="margin-top:12px">
-    <div class="card"><h3>🧭 Perlu diputuskan</h3>${decList(D)}</div>
-    ${logBox(m.id)}
-  </div>
-  <div class="grid k2" style="margin-top:12px">${ghCard(m)}</div>
-  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">${openBtn(m)}${repoBtns(m)}</div>`;
+  const D=decisions().filter(d=>d.mod===m.id),h=modHealth(m);
+  const extra=m.id==='sales'?salesHtml():m.id==='ugc'?ugcHtml():'';
+  return `<div class="mh"><span class="ic">${m.ic}</span><div><h2>${esc(m.name)}</h2><div class="muted small">${esc(m.desc)}</div></div><span class="sp"></span>${openBtn(m,true)}</div>
+  ${D.length?`<div class="sec" style="margin-top:16px">${decBlock(D,false)}</div>`:`<div class="hero ok" style="margin-top:16px;padding:12px 16px"><div class="t" style="font-size:14px">✓ Tidak ada yang perlu diputuskan di ${esc(m.name)}</div></div>`}
+  ${extra?`<div class="sec">${extra}</div>`:''}
+  <div class="sec"><div class="sh">Detail</div><div class="grid" style="gap:8px">${ghCard(m)}${logBox(m.id)}</div></div>
+  <div class="foot">${openBtn(m)}${repoBtns(m)}</div>`;
 }
 function render(){
   const tabs=[{id:'home',name:'Ringkasan',ic:'🏠'},...MODS];
-  $('#nav').innerHTML=tabs.map(t=>{const h=t.id==='home'?null:modHealth(t);return `<button data-go="${t.id}" class="${TAB===t.id?'on':''}">${h?`<span class="dot" style="background:${LC[h.lvl]}"></span>`:''}${t.ic} ${esc(t.name)}</button>`}).join('');
+  $('#nav').innerHTML=tabs.map(t=>{const h=t.id==='home'?null:modHealth(t);return `<button data-go="${t.id}" class="${TAB===t.id?'on':''}">${h&&h.lvl?`<span class="dot" style="background:${LC[h.lvl]}"></span>`:''}${t.ic} ${esc(t.name)}</button>`}).join('');
   const m=MODS.find(x=>x.id===TAB);
-  $('#main').innerHTML=`<section class="panel on">${m?modHtml(m):homeHtml()}</section>`;
+  $('#main').innerHTML=m?modHtml(m):homeHtml();
 }
 document.addEventListener('click',e=>{
   const g=e.target.closest('[data-go]'); if(g){TAB=g.dataset.go;lsSet('orna-hub-tab',TAB);render();window.scrollTo(0,0);return}
