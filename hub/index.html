@@ -247,6 +247,8 @@ function decisions(){
     if(k.rateM&&k.rateW&&k.rateW<k.rateM*0.95) add(1,'sales',`Harga rata-rata 7 hari ${rp(k.rateW*1000)}/1.000 Robux, di bawah rata-rata 30 hari (${rp(k.rateM*1000)}). Margin menipis.`);
     if(new Date().getHours()>=15&&!k.today.n) add(1,'sales','Belum ada penjualan Robux tercatat hari ini. Cek robot & toko masih aktif.');
   }
+  const kq=ls('ornakuy-kirim-q',[]); const man=Array.isArray(kq)?kq.filter(x=>!x.test&&((x.status==='tidak_ketemu'&&(!x.auto||(+x.nkTries||0)>=3))||x.status==='tim')):[];
+  if(man.length){const blm=man.filter(x=>x.status==='tidak_ketemu').length; add(2,'sales',`${man.length} pesanan Robux harus dikirim manual oleh Tim Sales (${blm} belum diambil). Pengingat Discord jalan tiap 5 menit.`);}
   const u=ugcKpi();
   if(u){
     const p=pct(u.w.rev,u.pw.rev);
